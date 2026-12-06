@@ -51,6 +51,7 @@ test('robots exclusions and canonical sitemap still work', async () => {
   assert.match(response.headers.get('content-type'), /^text\/plain/i);
   const robots = await response.text();
   assert.match(robots, /^Disallow: \/dashboard$/m);
+  assert.match(robots, /^Content-Signal: search=yes, ai-input=no, ai-train=no$/m);
   assert.ok(robots.includes(`Sitemap: https://${brand.domain}/sitemap.xml`));
   const sitemap = await request('/sitemap.xml');
   assert.equal(sitemap.status, 200);
@@ -68,4 +69,20 @@ test('public help is readable on direct requests without JavaScript', async () =
     assert.match(html, /First steps/);
     assert.match(html, /Find legal help/);
   }
+});
+
+test('security.txt is served as plain text with the approved reporting channels', async () => {
+  const path = '/.well-known/security.txt';
+  const response = await request(path);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /^text\/plain;\s*charset=utf-8$/i);
+  const body = await response.text();
+  const source = await readFile('public/.well-known/security.txt', 'utf8');
+  assert.equal(body, source);
+  assert.ok(body.includes('Contact: https://mailxto.com/zdhn3fit2a\n'));
+  assert.ok(body.includes('Contact: https://flowcrypt.com/me/w3develops\n'));
+  assert.ok(body.includes(`Canonical: https://${brand.domain}${path}\n`));
+  const expiry = Date.parse(body.match(/^Expires: (.+)$/m)?.[1]);
+  assert.ok(expiry > Date.now(), 'Renew the disclosure file before it expires');
+  assert.ok(expiry - Date.now() < 366 * 24 * 60 * 60 * 1000, 'Expiry must be less than one year away');
 });

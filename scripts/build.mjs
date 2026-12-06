@@ -20,19 +20,22 @@ await writePublicContent(html, brand, { firstSteps, legalHelp });
 
 // Real robots.txt and sitemap (otherwise the SPA rewrite serves index.html for them).
 const site = `https://${brand.domain}`;
-await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nDisallow: /dashboard\n\nSitemap: ${site}/sitemap.xml\n`);
+await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=no, ai-train=no\nDisallow: /dashboard\n\nSitemap: ${site}/sitemap.xml\n`);
 const pages = [['/', '1.0'], ['/help', '0.9'], ['/volunteer', '0.8'], ['/guidelines', '0.5'], ['/privacy', '0.3']];
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([p, pr]) => `  <url><loc>${site}${p}</loc><changefreq>monthly</changefreq><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`);
 
 await writeFile('firebase.json', JSON.stringify({
   hosting: {
-    site: brand.project, public: 'dist', ignore: ['**/.*'],
+    site: brand.project, public: 'dist', ignore: ['**/.!(well-known)', '**/.!(well-known)/**', '.well-known/!(security.txt)', '.well-known/!(security.txt)/**'],
     rewrites: [
       { source: '/help{,/}', destination: '/public-help.html' },
       ...['/volunteer', '/guidelines', '/privacy', '/dashboard', '/newsletter'].map(path => ({ source: `${path}{,/}`, destination: '/app-shell.html' })),
     ],
     headers: [
       ...publicHeaders,
+      { source: '/.well-known/security.txt', headers: [
+        { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
+      ] },
       { source: '**', headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
