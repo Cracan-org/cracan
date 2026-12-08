@@ -29,5 +29,5 @@ The site maintainer renews `public/.well-known/security.txt` before its expiry a
 
 GitHub Actions deploys Hosting from main through Workload Identity Federation,
 then runs the production checks. Deploy Firestore rules separately when they
-change. App Check uses reCAPTCHA Enterprise on the production web origins.
-Review App Check metrics before enabling enforcement on any Firebase service.
+change. App Check is registered with reCAPTCHA Enterprise. Its client rollout is paused
+while signed-in loading is investigated. Review request metrics before enforcement.
