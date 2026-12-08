@@ -26,3 +26,8 @@ Run `npm ci` and `npm run test:hosting` using Node.js 24 and Firebase CLI 15.34.
 After deploying Hosting from a clean main checkout, run `PRODUCTION_CHECK=1 node --test tests/hosting.test.mjs` from that build. It verifies the public URL contracts and compares /version.txt with the checked-out commit. Then ask a maintainer to dispatch the one-domain Cloudflare Agent Readiness preview and record the sanitized result in the tracking issue. Keep raw scan reports and IDs private.
 
 The site maintainer renews `public/.well-known/security.txt` before its expiry and confirms the W3Develops disclosure contacts still accept reports for this site. Keep the public robots exclusions and the approved Content Signals for search, AI input, and training.
+
+GitHub Actions deploys Hosting from main through Workload Identity Federation,
+then runs the production checks. Deploy Firestore rules separately when they
+change. App Check uses reCAPTCHA Enterprise on the production web origins.
+Review App Check metrics before enabling enforcement on any Firebase service.
