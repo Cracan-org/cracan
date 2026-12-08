@@ -22,6 +22,8 @@ export async function writePublicContent(html, brand, help = null) {
     <h1>${escapeHtml(heading)}</h1>
     <p>${escapeHtml(brand.description)}</p>
     <section id="about"><h2>${escapeHtml(brand.heading)}</h2><p>${escapeHtml(brand.about)}</p></section>
+    <nav aria-label="Main navigation"><a href="#events">Events</a></nav>
+    <section id="events"><h2>Community events</h2><p>No events are listed right now.</p><a href="/volunteer">Volunteer for food handouts and neighborhood cleanups</a></section>
     <h2>Public resources</h2><ul>${linkList(links)}</ul>
     ${brand.notice ? `<p>${escapeHtml(brand.notice)}</p>` : ''}
   </main>`;

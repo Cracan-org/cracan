@@ -27,7 +27,7 @@ export function Home({brand, go, Art}) {
     <section className="hero wrap">
       <div className="hero-copy">
         <p className="eyebrow"><span className="dot"/>{brand.eyebrow}</p>
-        <h1>{brand.title[0]}<br/><em>{brand.title[1]}</em></h1>
+        <h1>{brand.title[0]} <br/><em>{brand.title[1]}</em></h1>
         <p className="lead">{brand.description}</p>
         <div className="hero-actions">
           <Link className="button" to="/help" go={go}>My rights were violated <ArrowRight size={18}/></Link>
@@ -73,6 +73,12 @@ export function Home({brand, go, Art}) {
       <div className="resource-grid">{brand.resources.map(([id, title, desc, url]) =>
         <Link key={id} className="resource-link" to={url} go={go}><span className="resource-top"><span className="tag">{url.startsWith('http') ? 'Partner resource' : url.startsWith('mailto') ? 'Connect' : 'CRACAN'}</span><ArrowUpRight size={23}/></span><h3>{title}</h3><p>{desc}</p></Link>)}</div>
     </div></section>
+
+    <section id="events" className="wrap">
+      <h2>Community events</h2>
+      <p>No events are listed right now. Sign up to volunteer for food handouts and neighborhood cleanups.</p>
+      <Link className="button" to="/volunteer" go={go}>Volunteer <ArrowRight size={17}/></Link>
+    </section>
 
     <section id="community" className="wrap community">
       <div>

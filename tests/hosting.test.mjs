@@ -1,14 +1,24 @@
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { brands } from '../src/brands.js';
 
 const brand = brands.cracan;
-const hub = process.env.FIREBASE_EMULATOR_HUB;
-assert.ok(hub, 'Run through npm run test:hosting');
-const emulators = await fetch(`http://${hub}/emulators`).then(response => response.json());
-const origin = `http://127.0.0.1:${emulators.hosting.port}`;
-const request = (path, options) => fetch(origin + path, options);
+let origin = process.env.PRODUCTION_CHECK === '1' ? `https://${brand.domain}` : null;
+if (!origin) {
+  const hub = process.env.FIREBASE_EMULATOR_HUB;
+  assert.ok(hub, 'Run through npm run test:hosting');
+  const emulators = await fetch(`http://${hub}/emulators`).then(response => response.json());
+  origin = `http://127.0.0.1:${emulators.hosting.port}`;
+}
+const request = (path, options) => fetch(origin + path, { ...options, signal: AbortSignal.timeout(10000) });
+
+test('Hosting release identifies the built commit', async () => {
+  const response = await request('/version.txt');
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }));
+});
 
 test('homepage exposes public content without JavaScript and links its Markdown alternate', async () => {
   const response = await request('/');
@@ -16,8 +26,10 @@ test('homepage exposes public content without JavaScript and links its Markdown 
   assert.match(response.headers.get('content-type'), /^text\/html/i);
   assert.equal(response.headers.get('link'), '</home.md>; rel="alternate"; type="text/markdown"');
   const html = await response.text();
-  assert.ok(html.includes(`<h1>${brand.title.join(' ')}</h1>`));
+  assert.ok(html.includes(`<h1>${brand.title.join(' ').replaceAll("'", "&#39;")}</h1>`));
   assert.ok(html.includes(brand.description));
+  assert.match(html, /href="#events"/);
+  assert.match(html, /id="events"><h2>Community events/);
   assert.ok(html.includes('<link rel="alternate" type="text/markdown" href="/home.md">'));
 
   const alternate = await request('/home.md');
