@@ -125,7 +125,7 @@ test('boundary-length values and empty preference lists remain usable', async ()
 
 const volunteer = (patch = {}) => ({
   name: 'Jonathan', email: 'owner@example.com', location: 'Oakland, USA',
-  skills: ['organizing', 'court-watch'], availability: 'weekly', languages: 'English',
+  skills: ['organizing', 'court-watch', 'food-handout', 'cleanups'], availability: 'weekly', languages: 'English',
   note: 'Happy to help', updatedAt: serverTimestamp(), ...patch,
 });
 const signup = (db, uid = 'owner') => doc(db, 'volunteers', uid);
@@ -165,7 +165,7 @@ test('volunteer sign-ups reject bad data, spoofed email and unverified accounts'
   for (const patch of [
     { email: 'someone-else@example.com' }, { role: 'admin' }, { caseDetails: 'x' },
     { name: '' }, { name: 'x'.repeat(101) }, { location: '' }, { location: 'x'.repeat(121) },
-    { skills: [] }, { skills: ['hacking'] }, { skills: 'organizing' }, { skills: Array(13).fill('legal') },
+    { skills: [] }, { skills: ['hacking'] }, { skills: 'organizing' }, { skills: Array(15).fill('legal') },
     { availability: 'daily' }, { languages: 'x'.repeat(121) }, { note: 'x'.repeat(501) },
     { updatedAt: Timestamp.fromMillis(0) },
   ]) await assertFails(setDoc(ref, volunteer(patch)));

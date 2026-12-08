@@ -7,8 +7,8 @@ export const brands = {
     "mark": "network",
     "eyebrow": "Civil Rights & Civic Action Network",
     "title": [
-      "You’re not alone.",
-      "Let’s do something about it."
+      "Your rights don't end",
+      "where your fear begins"
     ],
     "description": "A global network for people whose civil rights were violated and for everyone who wants to help. Find practical next steps, connect with others, and take action in your community.",
     "label": "Global network · First chapter: Oakland, California",

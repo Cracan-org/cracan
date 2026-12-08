@@ -53,9 +53,9 @@ service cloud.firestore {
         && data.name is string && data.name.size() > 0 && data.name.size() <= 100
         && data.email is string && data.email == request.auth.token.email
         && data.location is string && data.location.size() > 0 && data.location.size() <= 120
-        && data.skills is list && data.skills.size() > 0 && data.skills.size() <= 12
+        && data.skills is list && data.skills.size() > 0 && data.skills.size() <= 14
         && data.skills.hasOnly(['organizing', 'court-watch', 'legal', 'records', 'translation', 'support',
-                                'outreach', 'research', 'writing', 'tech', 'design', 'fundraising'])
+                                'outreach', 'research', 'writing', 'tech', 'design', 'fundraising', 'food-handout', 'cleanups'])
         && data.availability in ['events', 'monthly', 'weekly']
         && data.languages is string && data.languages.size() <= 120
         && data.note is string && data.note.size() <= 500

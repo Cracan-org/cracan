@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { build } from 'vite';
 import { readFile, writeFile } from 'node:fs/promises';
 import { brands } from '../src/brands.js';
@@ -28,6 +29,8 @@ await writeFile('dist/index.html', homepage.replace('</head>', () => seoHead(bra
 const site = `https://${brand.domain}`;
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nDisallow: /dashboard\n\nSitemap: ${site}/sitemap.xml\n`);
 const pages = [['/', '1.0'], ['/help', '0.9'], ['/volunteer', '0.8'], ['/guidelines', '0.5'], ['/privacy', '0.3']];
+const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' });
+await writeFile('dist/version.txt', revision);
 await writeFile('dist/llms.txt', llmsTxt(brand, profile));
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([p, pr]) => `  <url><loc>${site}${p}</loc><changefreq>monthly</changefreq><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`);
 

@@ -14,6 +14,8 @@ export const skills = [
   ['writing', 'Writing', 'Turn complicated processes into plain-language guides.'],
   ['tech', 'Web & tech', 'Help build and run the site and community tools.'],
   ['design', 'Design & media', 'Graphics, video and photography.'],
+  ['food-handout', 'Food handouts', 'Help prepare or distribute food to neighbors.'],
+  ['cleanups', 'Neighborhood cleanups', 'Help clean shared spaces in your neighborhood.'],
   ['fundraising', 'Fundraising', 'Grants, donors and partnerships that keep this going.'],
 ];
 
