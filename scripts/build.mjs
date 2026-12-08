@@ -2,6 +2,8 @@ import { build } from 'vite';
 import { readFile, writeFile } from 'node:fs/promises';
 import { brands } from '../src/brands.js';
 import { publicHeaders, writePublicContent } from './public-content.mjs';
+import { llmsTxt, seoHead } from './seo.mjs';
+import { profile } from './site-profile.mjs';
 import { firstSteps, legalHelp } from '../src/content.js';
 
 // Builds the CRACAN site into dist/ and writes firebase.json for it.
@@ -18,10 +20,15 @@ html = html
   .replace('A new place for ideas, community, and meaningful action.', brand.description);
 await writePublicContent(html, brand, { firstSteps, legalHelp });
 
+// Canonical, social cards and JSON-LD go on the public homepage only, not the app shell.
+const homepage = await readFile('dist/index.html', 'utf8');
+await writeFile('dist/index.html', homepage.replace('</head>', () => seoHead(brand, profile) + '</head>'));
+
 // Real robots.txt and sitemap (otherwise the SPA rewrite serves index.html for them).
 const site = `https://${brand.domain}`;
-await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=no, ai-train=no\nDisallow: /dashboard\n\nSitemap: ${site}/sitemap.xml\n`);
+await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nDisallow: /dashboard\n\nSitemap: ${site}/sitemap.xml\n`);
 const pages = [['/', '1.0'], ['/help', '0.9'], ['/volunteer', '0.8'], ['/guidelines', '0.5'], ['/privacy', '0.3']];
+await writeFile('dist/llms.txt', llmsTxt(brand, profile));
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([p, pr]) => `  <url><loc>${site}${p}</loc><changefreq>monthly</changefreq><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`);
 
 await writeFile('firebase.json', JSON.stringify({
