@@ -17,6 +17,18 @@ export const skills = [
   ['food-handout', 'Food handouts', 'Help prepare or distribute food to neighbors.'],
   ['cleanups', 'Neighborhood cleanups', 'Help clean shared spaces in your neighborhood.'],
   ['fundraising', 'Fundraising', 'Grants, donors and partnerships that keep this going.'],
+  ['food-handout', 'Food distribution', 'Hand out meals, groceries and essentials to neighbors.'],
+  ['cleanups', 'Neighborhood cleanups', 'Pitch in at cleanups, street sweeps and park care days.'],
+];
+
+// Kinds of events CRACAN plans to run. No dates or places here: only list a
+// real, scheduled event once organizers have confirmed it.
+export const eventTypes = [
+  ['Mutual aid', 'Food & supply handouts', 'Meals, groceries, hygiene kits and warm clothing for neighbors who need them.'],
+  ['Community care', 'Neighborhood cleanups', 'Trash pick-up, sidewalk clearing and park care, with gear provided.'],
+  ['Civil rights', 'Court watching', 'Sitting in on hearings so neighbors don’t face court alone.'],
+  ['Civic action', 'Police commission & council watch', 'Following oversight and city council meetings and speaking during public comment.'],
+  ['Education', 'Know-your-rights workshops', 'Your rights in police encounters, saving evidence, and filing public records requests.'],
 ];
 
 export const availability = [

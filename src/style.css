@@ -82,3 +82,12 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-size:13px;font-weight:60
 @media(max-width:1000px){.skill-grid{grid-template-columns:repeat(3,1fr)}.deadlines,.link-list{grid-template-columns:1fr}}
 @media(max-width:700px){.hero-actions .button{width:100%}.doors,.community,.field-row,.volunteer-cards{grid-template-columns:1fr}.community{gap:24px;padding-top:45px}.door,.volunteer-form,.community-card{padding:24px}.guide{padding-top:36px}.guide-section{grid-template-columns:1fr;gap:10px;padding:34px 0}.guide-label{flex-direction:row;align-items:center}.skill-grid{grid-template-columns:1fr 1fr}.founder blockquote{padding-left:18px}}
 @media print{header,footer,nav,.guide-toc,.join,.button,.text-button,.skip{display:none!important}.guide-section{break-inside:avoid}}
+.events-home{border-top:1px solid var(--line);padding-top:62px;padding-bottom:20px}
+.events-home-actions{display:flex;gap:18px;flex-wrap:wrap;margin-top:30px}
+.events-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.event-card{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:22px}
+.event-card h3{font-size:18px;letter-spacing:-.4px;margin:14px 0 8px}.event-card p{font-size:13px;color:var(--muted);margin:0}
+.emergency.soon{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.events-actions{margin-top:24px}
+@media(max-width:1000px){.events-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.events-grid{grid-template-columns:1fr}.events-home-actions .button,.events-actions .button{width:100%}}

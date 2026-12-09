@@ -28,7 +28,7 @@ await writeFile('dist/index.html', homepage.replace('</head>', () => seoHead(bra
 // Real robots.txt and sitemap (otherwise the SPA rewrite serves index.html for them).
 const site = `https://${brand.domain}`;
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nDisallow: /dashboard\n\nSitemap: ${site}/sitemap.xml\n`);
-const pages = [['/', '1.0'], ['/help', '0.9'], ['/volunteer', '0.8'], ['/guidelines', '0.5'], ['/privacy', '0.3']];
+const pages = [['/', '1.0'], ['/help', '0.9'], ['/volunteer', '0.8'], ['/events', '0.7'], ['/guidelines', '0.5'], ['/privacy', '0.3']];
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' });
 await writeFile('dist/version.txt', revision);
 await writeFile('dist/llms.txt', llmsTxt(brand, profile));
@@ -39,7 +39,7 @@ await writeFile('firebase.json', JSON.stringify({
     site: brand.project, public: 'dist', ignore: ['**/.!(well-known)', '**/.!(well-known)/**', '.well-known/!(security.txt)', '.well-known/!(security.txt)/**'],
     rewrites: [
       { source: '/help{,/}', destination: '/public-help.html' },
-      ...['/volunteer', '/guidelines', '/privacy', '/dashboard', '/newsletter'].map(path => ({ source: `${path}{,/}`, destination: '/app-shell.html' })),
+      ...['/volunteer', '/events', '/guidelines', '/privacy', '/dashboard', '/newsletter'].map(path => ({ source: `${path}{,/}`, destination: '/app-shell.html' })),
     ],
     headers: [
       ...publicHeaders,
