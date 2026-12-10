@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {doc, getDoc, setDoc, deleteDoc, serverTimestamp, collection, getDocs} from 'firebase/firestore';
 import {ArrowUpRight, ArrowRight, Check, LifeBuoy, HandHeart, Clock, FileText, Scale, Globe, MessagesSquare, ShieldAlert, Users, Trash2, RefreshCw, Printer, Calendar} from 'lucide-react';
 import {db} from './firebase';
-import {skills, availability, firstSteps, deadlines, reportTo, legalHelp, worldwide, guidelines, eventTypes} from './content';
+import {skills, availability, guidelines, eventTypes} from './content';
 
 // Internal links use the SPA router; external links open in a new tab.
 export function Link({to, go, className, children, ...rest}) {
@@ -49,6 +49,7 @@ export function Home({brand, go, Art}) {
           <li><Check size={16}/> Where to report it and who can help</li>
         </ul>
         <Link className="button" to="/help" go={go}>Start the guide <ArrowRight size={17}/></Link>
+        <Link className="text-button" to="/es/ayuda" go={go} hrefLang="es" lang="es">Guía en español <ArrowRight size={16}/></Link>
       </article>
       <article className="door dark">
         <HandHeart size={30}/>
@@ -116,34 +117,34 @@ export function Home({brand, go, Art}) {
   </>;
 }
 
-export function Help({brand, go}) {
-  return <div className="wrap guide">
+export function Help({brand, go, t}) {
+  const ids = ['first-steps', 'deadlines', 'report', 'lawyer', 'worldwide'];
+  return <div className="wrap guide" lang={t.lang}>
     <header className="guide-head">
-      <p className="eyebrow"><LifeBuoy size={15}/> Get help</p>
-      <h1>Your rights were violated. Here’s what to do next.</h1>
-      <p className="lead">General information to help you act quickly and find the right people. It isn’t legal advice, and every situation is different, so talk to a lawyer about your own case.</p>
-      <div className="emergency" role="note"><ShieldAlert size={22}/><p><strong>In danger right now?</strong> Call 911 in the U.S., or your local emergency number. CRACAN is not an emergency service.</p></div>
-      <nav className="guide-toc" aria-label="On this page">
-        <a href="#first-steps">1. First steps</a><a href="#deadlines">2. Deadlines</a><a href="#report">3. Where to report</a><a href="#lawyer">4. Find legal help</a><a href="#worldwide">5. Outside the U.S.</a>
-      </nav>
+      <div className="guide-top"><p className="eyebrow"><LifeBuoy size={15}/> {t.eyebrow}</p>
+        <Link className="lang-switch" to={t.otherPath} go={go} hrefLang={t.lang === 'es' ? 'en' : 'es'}><Globe size={15}/> {t.otherLabel}</Link></div>
+      <h1>{t.title}</h1>
+      <p className="lead">{t.lead}</p>
+      <div className="emergency" role="note"><ShieldAlert size={22}/><p><strong>{t.emergency[0]}</strong> {t.emergency[1]}</p></div>
+      <nav className="guide-toc" aria-label={t.tocLabel}>{ids.map((id, i) => <a key={id} href={'#' + id}>{t.toc[i]}</a>)}</nav>
     </header>
 
     <section id="first-steps" className="guide-section">
       <div className="guide-label"><span>01</span><FileText size={22}/></div>
       <div>
-        <h2>First steps: write it down and save everything</h2>
-        <p>Memories fade and records disappear. Do these as soon as you can. Keep your notes and files on your own device; don’t send them to CRACAN.</p>
-        <ol className="checklist">{firstSteps.map(s => <li key={s}><Check size={17}/><span>{s}</span></li>)}</ol>
-        <button className="text-button" onClick={() => window.print()}><Printer size={16}/> Print this checklist</button>
+        <h2>{t.firstTitle}</h2>
+        <p>{t.firstIntro}</p>
+        <ol className="checklist">{t.firstSteps.map(s => <li key={s}><Check size={17}/><span>{s}</span></li>)}</ol>
+        <button className="text-button" onClick={() => window.print()}><Printer size={16}/> {t.print}</button>
       </div>
     </section>
 
     <section id="deadlines" className="guide-section">
       <div className="guide-label"><span>02</span><Clock size={22}/></div>
       <div>
-        <h2>Deadlines you can’t afford to miss</h2>
-        <p>Many people lose strong cases only because they filed too late. These are common time limits in California and under federal law. There are exceptions, and some can be shorter, so confirm yours with a lawyer right away.</p>
-        <div className="deadlines">{deadlines.map(([what, when, detail, src, url]) =>
+        <h2>{t.deadlinesTitle}</h2>
+        <p>{t.deadlinesIntro}</p>
+        <div className="deadlines">{t.deadlines.map(([what, when, detail, src, url]) =>
           <article key={what}><strong className="deadline">{when}</strong><h3>{what}</h3><p>{detail}</p><a href={url} target="_blank" rel="noreferrer">{src} <ArrowUpRight size={14}/></a></article>)}</div>
       </div>
     </section>
@@ -151,35 +152,35 @@ export function Help({brand, go}) {
     <section id="report" className="guide-section">
       <div className="guide-label"><span>03</span><Scale size={22}/></div>
       <div>
-        <h2>Where to report it</h2>
-        <p>Reporting creates an official record and can lead to investigations or policy changes. It usually does <em>not</em> stop the clock on lawsuit deadlines.</p>
-        <ResourceList items={reportTo} label="Where to report"/>
+        <h2>{t.reportTitle}</h2>
+        <p>{t.reportIntro}</p>
+        <ResourceList items={t.reportTo} label={t.reportLabel}/>
       </div>
     </section>
 
     <section id="lawyer" className="guide-section">
       <div className="guide-label"><span>04</span><Users size={22}/></div>
       <div>
-        <h2>Find legal help</h2>
-        <p>Many civil rights lawyers offer a free first consultation, and some take cases with no upfront fee. If you’re representing yourself, the court help centers below are free.</p>
-        <ResourceList items={legalHelp} label="Legal help"/>
+        <h2>{t.lawyerTitle}</h2>
+        <p>{t.lawyerIntro}</p>
+        <ResourceList items={t.legalHelp} label={t.lawyerLabel}/>
       </div>
     </section>
 
     <section id="worldwide" className="guide-section">
       <div className="guide-label"><span>05</span><Globe size={22}/></div>
       <div>
-        <h2>Outside the United States</h2>
-        <p>We’re building guides country by country. Until yours is ready, start here. If you know the system where you live, <Link to="/volunteer" go={go}>volunteer as a researcher</Link> and help us write it.</p>
-        <ResourceList items={worldwide} label="International resources"/>
+        <h2>{t.worldTitle}</h2>
+        <p>{t.worldIntro[0]}<Link to="/volunteer" go={go}>{t.worldIntro[1]}</Link>{t.worldIntro[2]}</p>
+        <ResourceList items={t.worldwide} label={t.worldLabel}/>
       </div>
     </section>
 
     <section className="join">
-      <div><p className="eyebrow">You don’t have to do this alone</p><h2>Connect with people who’ve been there.</h2><p>Join the CRACAN community to share experiences, find support, and take action together.</p></div>
-      <Link className="button light" to="/#community" go={go}>See the community <ArrowRight size={17}/></Link>
+      <div><p className="eyebrow">{t.joinEyebrow}</p><h2>{t.joinTitle}</h2><p>{t.joinText}</p></div>
+      <Link className="button light" to="/#community" go={go}>{t.joinButton} <ArrowRight size={17}/></Link>
     </section>
-    <p className="notice">{brand.notice} Links to other organizations are resources, not claims of partnership. Information last reviewed November 2026.</p>
+    <p className="notice">{t.notice || brand.notice + ' Links to other organizations are resources, not claims of partnership. Information last reviewed November 2026.'}</p>
   </div>;
 }
 

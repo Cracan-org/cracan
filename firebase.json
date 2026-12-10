@@ -14,6 +14,10 @@
         "destination": "/public-help.html"
       },
       {
+        "source": "/es/ayuda{,/}",
+        "destination": "/app-shell.html"
+      },
+      {
         "source": "/volunteer{,/}",
         "destination": "/app-shell.html"
       },
