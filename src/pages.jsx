@@ -1,8 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import {doc, getDoc, setDoc, deleteDoc, serverTimestamp, collection, getDocs} from 'firebase/firestore';
-import {ArrowUpRight, ArrowRight, Check, LifeBuoy, HandHeart, Clock, FileText, Scale, Globe, MessagesSquare, ShieldAlert, Users, Trash2, RefreshCw, Printer} from 'lucide-react';
+import {ArrowUpRight, ArrowRight, Check, LifeBuoy, HandHeart, Clock, FileText, Scale, Globe, MessagesSquare, ShieldAlert, Users, Trash2, RefreshCw, Printer, Calendar} from 'lucide-react';
 import {db} from './firebase';
-import {skills, availability, firstSteps, deadlines, reportTo, legalHelp, worldwide, guidelines} from './content';
+import {skills, availability, firstSteps, deadlines, reportTo, legalHelp, worldwide, guidelines, eventTypes} from './content';
 
 // Internal links use the SPA router; external links open in a new tab.
 export function Link({to, go, className, children, ...rest}) {
@@ -74,12 +74,6 @@ export function Home({brand, go, Art}) {
         <Link key={id} className="resource-link" to={url} go={go}><span className="resource-top"><span className="tag">{url.startsWith('http') ? 'Partner resource' : url.startsWith('mailto') ? 'Connect' : 'CRACAN'}</span><ArrowUpRight size={23}/></span><h3>{title}</h3><p>{desc}</p></Link>)}</div>
     </div></section>
 
-    <section id="events" className="wrap">
-      <h2>Community events</h2>
-      <p>No events are listed right now. Sign up to volunteer for food handouts and neighborhood cleanups.</p>
-      <Link className="button" to="/volunteer" go={go}>Volunteer <ArrowRight size={17}/></Link>
-    </section>
-
     <section id="community" className="wrap community">
       <div>
         <p className="eyebrow">03 / Community</p>
@@ -95,8 +89,20 @@ export function Home({brand, go, Art}) {
       </div>
     </section>
 
+    <section id="events" className="wrap events-home">
+      <div className="section-heading">
+        <p className="eyebrow">04 / Community events</p>
+        <h2>Show up. Stand together.</h2>
+        <p>Food handouts, neighborhood cleanups, court watching and council meetings. Our first Oakland events are being planned now.</p>
+      </div>
+      <div className="events-home-actions">
+        <Link className="button" to="/events" go={go}>See what’s coming <ArrowRight size={17}/></Link>
+        <Link className="button outline" to="/volunteer" go={go}>Help run an event <HandHeart size={17}/></Link>
+      </div>
+    </section>
+
     <section className="wrap founder">
-      <p className="eyebrow">04 / Where this started</p>
+      <p className="eyebrow">05 / Where this started</p>
       <blockquote>
         <p>“I started CRACAN after my own civil rights were violated. I learned how hard it is to find straight answers, the right people, and the deadlines that matter, often while you’re still hurting. Nobody should have to figure that out alone. This is the place I wish I’d had.”</p>
         <footer>Jonathan Jackson, founder</footer>
@@ -104,7 +110,7 @@ export function Home({brand, go, Art}) {
     </section>
 
     <section id="roadmap" className="wrap roadmap">
-      <div><p className="eyebrow">05 / Looking ahead</p><h2>A beginning.<br/>Not the finished story.</h2><p>We’re starting in Oakland and building a network that can reach anywhere.</p></div>
+      <div><p className="eyebrow">06 / Looking ahead</p><h2>A beginning.<br/>Not the finished story.</h2><p>We’re starting in Oakland and building a network that can reach anywhere.</p></div>
       <ol>{brand.roadmap.map(([item, status], i) => <li key={item}><span>{i === 0 ? <Check size={17}/> : '0' + (i + 1)}</span><div>{item}<small>{status}</small></div></li>)}</ol>
     </section>
   </>;
@@ -251,6 +257,32 @@ export function Volunteer({brand, go, user, ready, busy: authBusy, login}) {
         </form>}
     </section>
     <p className="notice">By signing up you agree to our <Link to="/guidelines" go={go}>community guidelines</Link>. See our <Link to="/privacy" go={go}>privacy page</Link> for how we handle your information. Prefer email? Write to <a href={'mailto:' + brand.contact}>{brand.contact}</a>.</p>
+  </div>;
+}
+
+export function Events({brand, go}) {
+  const propose = 'mailto:' + brand.contact + '?subject=' + encodeURIComponent('Event idea for CRACAN');
+  return <div className="wrap guide">
+    <header className="guide-head">
+      <p className="eyebrow"><Calendar size={15}/> Community events</p>
+      <h1>Show up. Stand together.</h1>
+      <p className="lead">Civil rights and civic action happen in person too. We’re planning our first Oakland events now. Sign up to volunteer and you’ll hear first when they’re scheduled.</p>
+      <div className="emergency soon" role="note"><Calendar size={22}/><p><strong>Events coming soon.</strong> Nothing is scheduled yet. We’ll only list an event here once its date and place are confirmed.</p></div>
+      <div className="hero-actions events-actions">
+        <Link className="button" to="/volunteer" go={go}>Get notified: volunteer <HandHeart size={18}/></Link>
+        <a className="button outline" href={propose}>Propose an event <ArrowUpRight size={18}/></a>
+      </div>
+    </header>
+    <section className="guide-section">
+      <div className="guide-label"><span>01</span><Users size={22}/></div>
+      <div>
+        <h2>What we’re planning</h2>
+        <p>These are the kinds of events CRACAN chapters will run. Want to lead one where you live? Propose it and we’ll help you get it started.</p>
+        <div className="events-grid">{eventTypes.map(([tag, title, desc]) =>
+          <article key={title} className="event-card"><span className="tag">{tag}</span><h3>{title}</h3><p>{desc}</p></article>)}</div>
+      </div>
+    </section>
+    <p className="notice">When you propose an event, tell us what, where, when and who’s organizing. Please don’t include anyone’s private details.</p>
   </div>;
 }
 

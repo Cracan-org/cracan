@@ -18,6 +18,10 @@
         "destination": "/app-shell.html"
       },
       {
+        "source": "/events{,/}",
+        "destination": "/app-shell.html"
+      },
+      {
         "source": "/guidelines{,/}",
         "destination": "/app-shell.html"
       },
