@@ -1,5 +1,6 @@
-import {initializeAppCheck, ReCaptchaEnterpriseProvider} from 'firebase/app-check';
+import {initializeAppCheck} from 'firebase/app-check';
 import {initializeApp} from 'firebase/app';
+import {AppCheckProvider} from './app-check-provider';
 import {getAuth, GoogleAuthProvider, connectAuthEmulator} from 'firebase/auth';
 import {getFirestore, connectFirestoreEmulator} from 'firebase/firestore';
 
@@ -8,7 +9,7 @@ export const app = initializeApp(firebaseConfig);
 const appCheckHosts = ['cracan.org', 'www.cracan.org', 'cracan-web-2026.web.app', 'cracan-web-2026.firebaseapp.com'];
 if (appCheckSiteKey && appCheckHosts.includes(location.hostname)) {
   initializeAppCheck(app, {
-    provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
+    provider: new AppCheckProvider(appCheckSiteKey),
     isTokenAutoRefreshEnabled: true,
   });
 }

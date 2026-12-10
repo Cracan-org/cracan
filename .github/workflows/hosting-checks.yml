@@ -19,4 +19,5 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: node --test tests/app-check-provider.test.mjs
       - run: npm exec --yes --package=firebase-tools@15.34.2 -- npm run test:hosting
