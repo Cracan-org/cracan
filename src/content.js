@@ -132,3 +132,11 @@ export const helpEn = {
   joinButton: 'See the community',
   notice: null,
 };
+
+// What a CRACAN chapter typically does (shown on /chapters).
+export const chapterRoles = [
+  ['Support neighbors', 'Help people after a rights violation find the guide, the deadlines and a lawyer, and make sure no one goes through it alone.'],
+  ['Show up together', 'Court watching, city council and police commission meetings, and public comment.'],
+  ['Mutual aid', 'Food and supply handouts, cleanups and other ways neighbors take care of each other.'],
+  ['Teach and share', 'Know-your-rights workshops and local guides to agencies, deadlines and legal help.'],
+];

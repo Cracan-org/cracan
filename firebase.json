@@ -26,6 +26,10 @@
         "destination": "/app-shell.html"
       },
       {
+        "source": "/chapters{,/}",
+        "destination": "/app-shell.html"
+      },
+      {
         "source": "/guidelines{,/}",
         "destination": "/app-shell.html"
       },
