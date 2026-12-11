@@ -17,8 +17,6 @@ export const skills = [
   ['food-handout', 'Food handouts', 'Help prepare or distribute food to neighbors.'],
   ['cleanups', 'Neighborhood cleanups', 'Help clean shared spaces in your neighborhood.'],
   ['fundraising', 'Fundraising', 'Grants, donors and partnerships that keep this going.'],
-  ['food-handout', 'Food distribution', 'Hand out meals, groceries and essentials to neighbors.'],
-  ['cleanups', 'Neighborhood cleanups', 'Pitch in at cleanups, street sweeps and park care days.'],
 ];
 
 // Kinds of events CRACAN plans to run. No dates or places here: only list a
@@ -96,3 +94,41 @@ export const guidelines = [
   ['Keep it lawful and peaceful', 'We organize for change through lawful, nonviolent action.'],
   ['Speak up', 'If something feels wrong or unsafe, tell a moderator or email us. Moderators can remove posts and members who break these guidelines.'],
 ];
+
+// English strings for the Get Help guide; content.es.js mirrors this shape.
+export const helpEn = {
+  lang: 'en',
+  path: '/help',
+  otherPath: '/es/ayuda',
+  otherLabel: 'Leer en español',
+  eyebrow: 'Get help',
+  title: 'Your rights were violated. Here’s what to do next.',
+  lead: 'General information to help you act quickly and find the right people. It isn’t legal advice, and every situation is different, so talk to a lawyer about your own case.',
+  emergency: ['In danger right now?', 'Call 911 in the U.S., or your local emergency number. CRACAN is not an emergency service.'],
+  toc: ['1. First steps', '2. Deadlines', '3. Where to report', '4. Find legal help', '5. Outside the U.S.'],
+  tocLabel: 'On this page',
+  firstTitle: 'First steps: write it down and save everything',
+  firstIntro: 'Memories fade and records disappear. Do these as soon as you can. Keep your notes and files on your own device; don’t send them to CRACAN.',
+  print: 'Print this checklist',
+  firstSteps,
+  deadlinesTitle: 'Deadlines you can’t afford to miss',
+  deadlinesIntro: 'Many people lose strong cases only because they filed too late. These are common time limits in California and under federal law. There are exceptions, and some can be shorter, so confirm yours with a lawyer right away.',
+  deadlines,
+  reportTitle: 'Where to report it',
+  reportIntro: 'Reporting creates an official record and can lead to investigations or policy changes. It usually does not stop the clock on lawsuit deadlines.',
+  reportLabel: 'Where to report',
+  reportTo,
+  lawyerTitle: 'Find legal help',
+  lawyerIntro: 'Many civil rights lawyers offer a free first consultation, and some take cases with no upfront fee. If you’re representing yourself, the court help centers below are free.',
+  lawyerLabel: 'Legal help',
+  legalHelp,
+  worldTitle: 'Outside the United States',
+  worldIntro: ['We’re building guides country by country. Until yours is ready, start here. If you know the system where you live, ', 'volunteer as a researcher', ' and help us write it.'],
+  worldLabel: 'International resources',
+  worldwide,
+  joinEyebrow: 'You don’t have to do this alone',
+  joinTitle: 'Connect with people who’ve been there.',
+  joinText: 'Join the CRACAN community to share experiences, find support, and take action together.',
+  joinButton: 'See the community',
+  notice: null,
+};
