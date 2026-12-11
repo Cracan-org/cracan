@@ -8,13 +8,16 @@ const page = await browser.newPage({viewport: {width: 1280, height: 1000}});
 const errors = []; page.on('pageerror', e => errors.push(e.message));
 try {
   await page.goto(base + '/volunteer');
+  await page.waitForLoadState('networkidle'); // let Firebase finish loading its sign-in frame
   const next = page.waitForEvent('popup');
   await page.getByRole('button', {name: 'Continue with Google'}).click();
-  const popup = await next; await popup.getByText('Add new account').click();
+  const popup = await next; await popup.waitForLoadState('networkidle');
+  await popup.getByText('Add new account').click();
   await popup.locator('#email-input').fill('volunteer-test@example.com');
   await popup.locator('#display-name-input').fill('Vol Tester');
   await popup.getByRole('button', {name: 'Sign in with Google.com', exact: true}).click();
   await page.waitForURL(base + '/volunteer');
+  await page.getByLabel('Your name').waitFor({timeout: 15000});
   await expect(page.getByLabel('Your name')).toHaveValue('Vol Tester');
   await page.getByLabel('City and country').fill('Oakland, USA');
   await page.getByRole('button', {name: 'Sign me up'}).click();

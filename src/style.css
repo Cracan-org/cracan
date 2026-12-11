@@ -93,3 +93,6 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-size:13px;font-weight:60
 @media(max-width:700px){.events-grid{grid-template-columns:1fr}.events-home-actions .button,.events-actions .button{width:100%}}
 .guide-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .lang-switch{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:30px;padding:7px 14px;background:var(--white)}
+.chapter-card{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:26px;margin-top:18px}
+.chapter-card h3{font-size:24px;margin:6px 0 8px}.chapter-card p{color:var(--muted);font-size:14px;margin:0}
+.tag.forming{background:var(--accent);border-color:var(--accent)}
