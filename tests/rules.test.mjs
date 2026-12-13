@@ -172,3 +172,50 @@ test('volunteer sign-ups reject bad data, spoofed email and unverified accounts'
   await assertSucceeds(setDoc(ref, volunteer({ name: 'x'.repeat(100), location: 'x'.repeat(120), languages: 'x'.repeat(120), note: 'x'.repeat(500) })));
   await assertFails(setDoc(signup(dbFor('unverified', { email_verified: false }), 'unverified'), volunteer({ email: 'unverified@example.com' })));
 });
+
+const chapter = (patch = {}) => ({
+  name: 'Jonathan', email: 'owner@example.com', city: 'Lagos', country: 'Nigeria',
+  why: 'Police abuse is common here and people need support.', experience: '',
+  updatedAt: serverTimestamp(), ...patch,
+});
+const chapterRef = (db, uid = 'owner') => doc(db, 'chapterRequests', uid);
+
+test('chapter requests: owner can create, read, update and withdraw', async () => {
+  const ref = chapterRef(dbFor('owner'));
+  await assertSucceeds(setDoc(ref, chapter()));
+  await assertSucceeds(getDoc(ref));
+  await assertSucceeds(setDoc(ref, chapter({ experience: 'Organized tenant meetings' })));
+  await assertSucceeds(deleteDoc(ref));
+});
+
+test('chapter requests are private to the owner and admins', async () => {
+  await setDoc(chapterRef(dbFor('owner')), chapter());
+  const anon = environment.unauthenticatedContext().firestore();
+  await assertFails(getDoc(chapterRef(anon)));
+  await assertFails(setDoc(chapterRef(anon, 'x'), chapter()));
+  const other = dbFor('other');
+  await assertFails(getDoc(chapterRef(other)));
+  await assertFails(getDocs(collection(other, 'chapterRequests')));
+  await assertFails(deleteDoc(chapterRef(other)));
+  await assertFails(getDocs(collection(dbFor('owner'), 'chapterRequests')));
+  const admin = dbFor('boss', { admin: true });
+  await assertSucceeds(getDocs(collection(admin, 'chapterRequests')));
+  await assertFails(setDoc(chapterRef(admin), chapter({ why: 'Overwritten by admin' })));
+  await assertSucceeds(deleteDoc(chapterRef(admin)));
+});
+
+test('chapter requests reject bad data, spoofed email and unverified accounts', async () => {
+  const ref = chapterRef(dbFor('owner'));
+  for (const key of Object.keys(chapter())) {
+    const data = chapter(); delete data[key];
+    await assertFails(setDoc(ref, data));
+  }
+  for (const patch of [
+    { email: 'someone-else@example.com' }, { role: 'admin' }, { caseDetails: 'x' },
+    { name: '' }, { city: '' }, { country: '' }, { why: '' },
+    { name: 'x'.repeat(101) }, { city: 'x'.repeat(101) }, { country: 'x'.repeat(81) },
+    { why: 'x'.repeat(801) }, { experience: 'x'.repeat(501) }, { updatedAt: Timestamp.fromMillis(0) },
+  ]) await assertFails(setDoc(ref, chapter(patch)));
+  await assertSucceeds(setDoc(ref, chapter({ why: 'x'.repeat(800), experience: 'x'.repeat(500) })));
+  await assertFails(setDoc(chapterRef(dbFor('u', { email_verified: false }), 'u'), chapter({ email: 'u@example.com' })));
+});
