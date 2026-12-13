@@ -1,10 +1,7 @@
-import React, {useEffect, useState} from 'react';
-import {doc, getDoc, setDoc, deleteDoc, serverTimestamp, collection, getDocs} from 'firebase/firestore';
-import {ArrowUpRight, ArrowRight, Check, LifeBuoy, HandHeart, Clock, FileText, Scale, Globe, MessagesSquare, ShieldAlert, Users, Trash2, RefreshCw, Printer, Calendar} from 'lucide-react';
-import {db} from './firebase';
-import {skills, availability, firstSteps, deadlines, reportTo, legalHelp, worldwide, guidelines, eventTypes} from './content';
+import React from 'react';
+import {ArrowUpRight, ArrowRight, Check, LifeBuoy, HandHeart, Clock, FileText, Scale, Globe, MessagesSquare, ShieldAlert, Users, Trash2, RefreshCw, Printer, Calendar, MapPin, Flag} from 'lucide-react';
+import {guidelines, eventTypes} from './content';
 
-// Internal links use the SPA router; external links open in a new tab.
 export function Link({to, go, className, children, ...rest}) {
   const external = /^(https?:|mailto:)/.test(to);
   return <a className={className} href={to}
@@ -49,6 +46,7 @@ export function Home({brand, go, Art}) {
           <li><Check size={16}/> Where to report it and who can help</li>
         </ul>
         <Link className="button" to="/help" go={go}>Start the guide <ArrowRight size={17}/></Link>
+        <Link className="text-button" to="/es/ayuda" go={go} hrefLang="es" lang="es">Guía en español <ArrowRight size={16}/></Link>
       </article>
       <article className="door dark">
         <HandHeart size={30}/>
@@ -57,7 +55,7 @@ export function Home({brand, go, Art}) {
         <ul>
           <li><Check size={16}/> Volunteer your skills or your time</li>
           <li><Check size={16}/> Show up at city meetings and in court</li>
-          <li><Check size={16}/> Start a chapter where you live</li>
+          <li><Check size={16}/> <Link to="/chapters" go={go}>Start a chapter where you live</Link></li>
         </ul>
         <Link className="button light" to="/volunteer" go={go}>Volunteer <ArrowRight size={17}/></Link>
       </article>
@@ -116,34 +114,34 @@ export function Home({brand, go, Art}) {
   </>;
 }
 
-export function Help({brand, go}) {
-  return <div className="wrap guide">
+export function Help({brand, go, t}) {
+  const ids = ['first-steps', 'deadlines', 'report', 'lawyer', 'worldwide'];
+  return <div className="wrap guide" lang={t.lang}>
     <header className="guide-head">
-      <p className="eyebrow"><LifeBuoy size={15}/> Get help</p>
-      <h1>Your rights were violated. Here’s what to do next.</h1>
-      <p className="lead">General information to help you act quickly and find the right people. It isn’t legal advice, and every situation is different, so talk to a lawyer about your own case.</p>
-      <div className="emergency" role="note"><ShieldAlert size={22}/><p><strong>In danger right now?</strong> Call 911 in the U.S., or your local emergency number. CRACAN is not an emergency service.</p></div>
-      <nav className="guide-toc" aria-label="On this page">
-        <a href="#first-steps">1. First steps</a><a href="#deadlines">2. Deadlines</a><a href="#report">3. Where to report</a><a href="#lawyer">4. Find legal help</a><a href="#worldwide">5. Outside the U.S.</a>
-      </nav>
+      <div className="guide-top"><p className="eyebrow"><LifeBuoy size={15}/> {t.eyebrow}</p>
+        <Link className="lang-switch" to={t.otherPath} go={go} hrefLang={t.lang === 'es' ? 'en' : 'es'}><Globe size={15}/> {t.otherLabel}</Link></div>
+      <h1>{t.title}</h1>
+      <p className="lead">{t.lead}</p>
+      <div className="emergency" role="note"><ShieldAlert size={22}/><p><strong>{t.emergency[0]}</strong> {t.emergency[1]}</p></div>
+      <nav className="guide-toc" aria-label={t.tocLabel}>{ids.map((id, i) => <a key={id} href={'#' + id}>{t.toc[i]}</a>)}</nav>
     </header>
 
     <section id="first-steps" className="guide-section">
       <div className="guide-label"><span>01</span><FileText size={22}/></div>
       <div>
-        <h2>First steps: write it down and save everything</h2>
-        <p>Memories fade and records disappear. Do these as soon as you can. Keep your notes and files on your own device; don’t send them to CRACAN.</p>
-        <ol className="checklist">{firstSteps.map(s => <li key={s}><Check size={17}/><span>{s}</span></li>)}</ol>
-        <button className="text-button" onClick={() => window.print()}><Printer size={16}/> Print this checklist</button>
+        <h2>{t.firstTitle}</h2>
+        <p>{t.firstIntro}</p>
+        <ol className="checklist">{t.firstSteps.map(s => <li key={s}><Check size={17}/><span>{s}</span></li>)}</ol>
+        <button className="text-button" onClick={() => window.print()}><Printer size={16}/> {t.print}</button>
       </div>
     </section>
 
     <section id="deadlines" className="guide-section">
       <div className="guide-label"><span>02</span><Clock size={22}/></div>
       <div>
-        <h2>Deadlines you can’t afford to miss</h2>
-        <p>Many people lose strong cases only because they filed too late. These are common time limits in California and under federal law. There are exceptions, and some can be shorter, so confirm yours with a lawyer right away.</p>
-        <div className="deadlines">{deadlines.map(([what, when, detail, src, url]) =>
+        <h2>{t.deadlinesTitle}</h2>
+        <p>{t.deadlinesIntro}</p>
+        <div className="deadlines">{t.deadlines.map(([what, when, detail, src, url]) =>
           <article key={what}><strong className="deadline">{when}</strong><h3>{what}</h3><p>{detail}</p><a href={url} target="_blank" rel="noreferrer">{src} <ArrowUpRight size={14}/></a></article>)}</div>
       </div>
     </section>
@@ -151,112 +149,35 @@ export function Help({brand, go}) {
     <section id="report" className="guide-section">
       <div className="guide-label"><span>03</span><Scale size={22}/></div>
       <div>
-        <h2>Where to report it</h2>
-        <p>Reporting creates an official record and can lead to investigations or policy changes. It usually does <em>not</em> stop the clock on lawsuit deadlines.</p>
-        <ResourceList items={reportTo} label="Where to report"/>
+        <h2>{t.reportTitle}</h2>
+        <p>{t.reportIntro}</p>
+        <ResourceList items={t.reportTo} label={t.reportLabel}/>
       </div>
     </section>
 
     <section id="lawyer" className="guide-section">
       <div className="guide-label"><span>04</span><Users size={22}/></div>
       <div>
-        <h2>Find legal help</h2>
-        <p>Many civil rights lawyers offer a free first consultation, and some take cases with no upfront fee. If you’re representing yourself, the court help centers below are free.</p>
-        <ResourceList items={legalHelp} label="Legal help"/>
+        <h2>{t.lawyerTitle}</h2>
+        <p>{t.lawyerIntro}</p>
+        <ResourceList items={t.legalHelp} label={t.lawyerLabel}/>
       </div>
     </section>
 
     <section id="worldwide" className="guide-section">
       <div className="guide-label"><span>05</span><Globe size={22}/></div>
       <div>
-        <h2>Outside the United States</h2>
-        <p>We’re building guides country by country. Until yours is ready, start here. If you know the system where you live, <Link to="/volunteer" go={go}>volunteer as a researcher</Link> and help us write it.</p>
-        <ResourceList items={worldwide} label="International resources"/>
+        <h2>{t.worldTitle}</h2>
+        <p>{t.worldIntro[0]}<Link to="/volunteer" go={go}>{t.worldIntro[1]}</Link>{t.worldIntro[2]}</p>
+        <ResourceList items={t.worldwide} label={t.worldLabel}/>
       </div>
     </section>
 
     <section className="join">
-      <div><p className="eyebrow">You don’t have to do this alone</p><h2>Connect with people who’ve been there.</h2><p>Join the CRACAN community to share experiences, find support, and take action together.</p></div>
-      <Link className="button light" to="/#community" go={go}>See the community <ArrowRight size={17}/></Link>
+      <div><p className="eyebrow">{t.joinEyebrow}</p><h2>{t.joinTitle}</h2><p>{t.joinText}</p></div>
+      <Link className="button light" to="/#community" go={go}>{t.joinButton} <ArrowRight size={17}/></Link>
     </section>
-    <p className="notice">{brand.notice} Links to other organizations are resources, not claims of partnership. Information last reviewed November 2026.</p>
-  </div>;
-}
-
-const blankVolunteer = user => ({name: user?.displayName || '', location: '', skills: [], availability: 'events', languages: '', note: ''});
-
-export function Volunteer({brand, go, user, ready, busy: authBusy, login}) {
-  const [form, setForm] = useState(null), [exists, setExists] = useState(false), [busy, setBusy] = useState(false), [status, setStatus] = useState(''), [err, setErr] = useState('');
-  useEffect(() => {
-    let current = true; setForm(null); setExists(false); setStatus(''); setErr('');
-    if (user) getDoc(doc(db, 'volunteers', user.uid)).then(s => {
-      if (!current) return;
-      if (s.exists()) {const {name, location, skills, availability, languages, note} = s.data(); setForm({name, location, skills, availability, languages, note}); setExists(true);}
-      else setForm(blankVolunteer(user));
-    }).catch(() => current && setErr('Your sign-up could not load. Please refresh and try again.'));
-    return () => {current = false;};
-  }, [user]);
-  const set = patch => {setForm({...form, ...patch}); setStatus('');};
-  const toggleSkill = id => set({skills: form.skills.includes(id) ? form.skills.filter(s => s !== id) : [...form.skills, id]});
-  async function save(e) {
-    e.preventDefault(); setErr(''); setStatus('');
-    if (!form.skills.length) {setErr('Choose at least one way you’d like to help.'); return;}
-    setBusy(true);
-    try {
-      await setDoc(doc(db, 'volunteers', user.uid), {
-        name: form.name.trim(), email: user.email, location: form.location.trim(), skills: form.skills,
-        availability: form.availability, languages: form.languages.trim(), note: form.note.trim(), updatedAt: serverTimestamp(),
-      });
-      setExists(true); setStatus(exists ? 'Your sign-up was updated.' : 'Thank you for signing up! We’ll be in touch by email.');
-    } catch {setErr('Your sign-up could not be saved. Please try again.');}
-    finally {setBusy(false);}
-  }
-  async function withdraw() {
-    if (!window.confirm('Withdraw your volunteer sign-up? This deletes what you entered here.')) return;
-    setBusy(true); setErr('');
-    try {await deleteDoc(doc(db, 'volunteers', user.uid)); setExists(false); setForm(blankVolunteer(user)); setStatus('Your sign-up was withdrawn.');}
-    catch {setErr('Could not withdraw your sign-up. Please try again.');}
-    finally {setBusy(false);}
-  }
-  return <div className="wrap guide">
-    <header className="guide-head">
-      <p className="eyebrow"><HandHeart size={15}/> Volunteer</p>
-      <h1>Bring what you’ve got. We’ll find a way to use it.</h1>
-      <p className="lead">CRACAN runs on people. Whether you’ve been through a rights violation yourself or just want to stand with your neighbors, there’s a place for you, anywhere in the world.</p>
-    </header>
-    <section className="skill-grid" aria-label="Ways to help">{skills.map(([id, title, desc]) => <article key={id}><h3>{title}</h3><p>{desc}</p></article>)}</section>
-
-    <section className="volunteer-form" id="sign-up">
-      <h2>{exists ? 'Your volunteer sign-up' : 'Sign up to volunteer'}</h2>
-      {!ready ? <p role="status">Loading…</p>
-        : !user ? <div className="gate"><p>Sign in with Google so we can keep your sign-up private and reach you by email. Only you and CRACAN organizers can see what you enter.</p><button className="button" disabled={authBusy} onClick={() => login('/volunteer')}>Continue with Google <ArrowRight size={18}/></button></div>
-        : !form ? (err ? <p role="alert" className="alert">{err}</p> : <p role="status">Loading your sign-up…</p>)
-        : <form onSubmit={save}>
-          <div className="field-row">
-            <div><label htmlFor="v-name">Your name</label><input id="v-name" required maxLength={100} autoComplete="name" value={form.name} onChange={e => set({name: e.target.value})}/></div>
-            <div><label htmlFor="v-location">City and country</label><input id="v-location" required maxLength={120} placeholder="Oakland, USA" value={form.location} onChange={e => set({location: e.target.value})}/></div>
-          </div>
-          <p className="hint">We’ll contact you at <strong>{user.email}</strong>.</p>
-          <fieldset><legend>How would you like to help?</legend>
-            <div className="chips">{skills.map(([id, title]) => <label key={id} className={'chip' + (form.skills.includes(id) ? ' on' : '')}><input type="checkbox" checked={form.skills.includes(id)} onChange={() => toggleSkill(id)}/>{title}</label>)}</div>
-          </fieldset>
-          <fieldset><legend>How much time do you have?</legend>
-            <div className="chips">{availability.map(([id, title]) => <label key={id} className={'chip' + (form.availability === id ? ' on' : '')}><input type="radio" name="availability" checked={form.availability === id} onChange={() => set({availability: id})}/>{title}</label>)}</div>
-          </fieldset>
-          <label htmlFor="v-languages">Languages you speak <span className="optional">optional</span></label>
-          <input id="v-languages" maxLength={120} placeholder="English, Spanish…" value={form.languages} onChange={e => set({languages: e.target.value})}/>
-          <label htmlFor="v-note">Anything else we should know? <span className="optional">optional</span></label>
-          <textarea id="v-note" rows={4} maxLength={500} placeholder="Experience, ideas, or a chapter you’d like to start…" value={form.note} onChange={e => set({note: e.target.value})}/>
-          <p className="hint">Please don’t include details about a legal case, evidence, or information about children.</p>
-          {err && <p role="alert" className="alert">{err}</p>}
-          <div className="form-actions">
-            <button className="button" type="submit" disabled={busy}>{busy ? 'Saving…' : exists ? 'Update my sign-up' : 'Sign me up'} <Check size={16}/></button>
-            <span role="status">{status}</span>
-          </div>
-          {exists && <button type="button" className="text-button clear-data" disabled={busy} onClick={withdraw}>Withdraw my sign-up</button>}
-        </form>}
-    </section>
-    <p className="notice">By signing up you agree to our <Link to="/guidelines" go={go}>community guidelines</Link>. See our <Link to="/privacy" go={go}>privacy page</Link> for how we handle your information. Prefer email? Write to <a href={'mailto:' + brand.contact}>{brand.contact}</a>.</p>
+    <p className="notice">{t.notice || brand.notice + ' Links to other organizations are resources, not claims of partnership. Information last reviewed November 2026.'}</p>
   </div>;
 }
 
@@ -295,44 +216,5 @@ export function Guidelines({brand, go}) {
     <h2>Report a concern</h2>
     <p>Email <a href={'mailto:' + brand.contact}>{brand.contact}</a>. Describe what happened and where, without sharing anyone’s private information. If someone is in danger, call 911 or your local emergency number first.</p>
     <Link className="button" to="/" go={go}>Back to home <ArrowRight size={17}/></Link>
-  </section>;
-}
-
-const skillName = Object.fromEntries(skills.map(([id, title]) => [id, title]));
-const availabilityName = Object.fromEntries(availability);
-
-export function VolunteerAdmin() {
-  const [rows, setRows] = useState(null), [busy, setBusy] = useState(false), [err, setErr] = useState('');
-  async function load() {
-    setBusy(true); setErr('');
-    try {const snap = await getDocs(collection(db, 'volunteers')); setRows(snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.updatedAt?.toMillis?.() || 0) - (a.updatedAt?.toMillis?.() || 0)));}
-    catch {setErr('Could not load volunteers.');}
-    finally {setBusy(false);}
-  }
-  async function remove(r) {
-    if (!window.confirm(`Delete ${r.name || 'this person'}'s volunteer sign-up?`)) return;
-    setBusy(true);
-    try {await deleteDoc(doc(db, 'volunteers', r.id)); setRows(rows.filter(x => x.id !== r.id));}
-    catch {setErr('Could not delete that sign-up.');}
-    finally {setBusy(false);}
-  }
-  useEffect(() => {load();}, []);
-  return <section className="admin-panel">
-    <div className="saved-heading"><h2><HandHeart size={20}/> Admin: volunteers</h2><span>{rows ? rows.length + ' signed up' : '…'}</span>
-      {rows?.length > 0 && <a className="text-button" href={'mailto:?bcc=' + rows.map(r => r.email).join(',')}>Email all</a>}
-      <button className="icon-button" aria-label="Refresh volunteers" disabled={busy} onClick={load}><RefreshCw size={18}/></button></div>
-    {err && <p role="alert" className="alert">{err}</p>}
-    {rows && rows.length === 0 && <p className="muted">No volunteers yet.</p>}
-    {rows && rows.length > 0 && <div className="volunteer-cards">{rows.map(r => <article key={r.id} className="resource">
-      <div>
-        <strong>{r.name}</strong> · <span className="muted">{r.location}</span>
-        <p><a href={'mailto:' + r.email}>{r.email}</a></p>
-        <p>{(r.skills || []).map(s => skillName[s] || s).join(', ')} · {availabilityName[r.availability]}</p>
-        {r.languages && <p>Languages: {r.languages}</p>}
-        {r.note && <p className="note">“{r.note}”</p>}
-        <p className="muted">Updated {r.updatedAt?.toDate?.().toLocaleDateString() || '—'}</p>
-      </div>
-      <button className="icon-button" aria-label={'Delete sign-up from ' + r.name} disabled={busy} onClick={() => remove(r)}><Trash2 size={16}/></button>
-    </article>)}</div>}
   </section>;
 }
