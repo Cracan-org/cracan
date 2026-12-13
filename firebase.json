@@ -14,11 +14,19 @@
         "destination": "/public-help.html"
       },
       {
+        "source": "/es/ayuda{,/}",
+        "destination": "/app-shell.html"
+      },
+      {
         "source": "/volunteer{,/}",
         "destination": "/app-shell.html"
       },
       {
         "source": "/events{,/}",
+        "destination": "/app-shell.html"
+      },
+      {
+        "source": "/chapters{,/}",
         "destination": "/app-shell.html"
       },
       {

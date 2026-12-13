@@ -69,6 +69,28 @@ service cloud.firestore {
       allow delete: if canWrite(uid) || isAdmin();
     }
 
+    // chapterRequests/{uid}: one "start a chapter" request per account,
+    // readable only by its owner and admins. No case or intake data.
+    function isValidChapterRequest(data) {
+      let fields = ['name', 'email', 'city', 'country', 'why', 'experience', 'updatedAt'];
+      return data.keys().hasAll(fields)
+        && data.keys().hasOnly(fields)
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.email is string && data.email == request.auth.token.email
+        && data.city is string && data.city.size() > 0 && data.city.size() <= 100
+        && data.country is string && data.country.size() > 0 && data.country.size() <= 80
+        && data.why is string && data.why.size() > 0 && data.why.size() <= 800
+        && data.experience is string && data.experience.size() <= 500
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    match /chapterRequests/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if canWrite(uid) && isValidChapterRequest(request.resource.data);
+      allow delete: if canWrite(uid) || isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
