@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { brands } from '../src/brands.js';
+import { helpEn } from '../src/content.js';
+
+const escHtml = (value) => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const brand = brands.cracan;
 let origin = process.env.PRODUCTION_CHECK === '1' ? `https://${brand.domain}` : null;
@@ -50,9 +53,11 @@ test('unknown discovery and asset URLs return 404 while app deep links load', as
     assert.doesNotMatch(await response.text(), /id="root"/, path);
   }
   const app = await readFile('dist/app-shell.html', 'utf8');
-  for (const path of ['/volunteer', '/guidelines', '/privacy', '/dashboard', '/newsletter']) {
+  assert.match(app, /<meta name="robots" content="noindex">/);
+  for (const path of ['/dashboard', '/newsletter']) {
     const response = await request(path);
     assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex', path);
     assert.equal(await response.text(), app, path);
   }
 });
@@ -62,24 +67,75 @@ test('robots exclusions and canonical sitemap still work', async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /^text\/plain/i);
   const robots = await response.text();
-  assert.match(robots, /^Disallow: \/dashboard$/m);
+  // Private routes use noindex, which crawlers must be allowed to fetch to see.
+  assert.doesNotMatch(robots, /^Disallow: \/(dashboard|newsletter)/m);
   assert.match(robots, /^Content-Signal: search=yes, ai-input=yes, ai-train=yes$/m);
   assert.ok(robots.includes(`Sitemap: https://${brand.domain}/sitemap.xml`));
   const sitemap = await request('/sitemap.xml');
   assert.equal(sitemap.status, 200);
   const xml = await sitemap.text();
   assert.ok(xml.includes(`<loc>https://${brand.domain}/</loc>`));
-  assert.doesNotMatch(xml, /\/dashboard/);
+  assert.doesNotMatch(xml, /\/dashboard|\/newsletter/);
 });
 
 test('public help is readable on direct requests without JavaScript', async () => {
-  for (const path of ['/help', '/help/']) {
+  const response = await request('/help');
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.ok(html.includes(`<h1>${escHtml(helpEn.title)}</h1>`));
+  assert.ok(html.includes(escHtml(helpEn.firstSteps[0])));
+  assert.ok(html.includes(escHtml(helpEn.lawyerTitle)));
+});
+
+// Every indexable page in the sitemap must be its own document: unique title,
+// description and content, exactly one self-referencing canonical, a Markdown
+// alternate, and one URL form (no trailing slash, no .html).
+test('every sitemap URL is a unique, prerendered page with its own canonical', async () => {
+  const xml = await (await request('/sitemap.xml')).text();
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  assert.ok(urls.length >= 8, 'sitemap lists the public pages');
+  const seen = { title: new Set(), description: new Set(), h1: new Set() };
+  for (const url of urls) {
+    const path = new URL(url).pathname;
     const response = await request(path);
     assert.equal(response.status, 200, path);
+    assert.match(response.headers.get('content-type'), /^text\/html/i, path);
+    assert.equal(response.headers.get('x-robots-tag'), null, path);
     const html = await response.text();
-    assert.match(html, /<h1>Get help<\/h1>/);
-    assert.match(html, /First steps/);
-    assert.match(html, /Find legal help/);
+    const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map(m => m[1]);
+    assert.deepEqual(canonicals, [url], `${path} canonical`);
+    assert.doesNotMatch(html, /name="robots" content="noindex"/, path);
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+    const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    const h1 = html.match(/<h1>([^<]+)/)?.[1];
+    for (const [key, value] of Object.entries({ title, description, h1 })) {
+      assert.ok(value, `${path} ${key}`);
+      assert.ok(!seen[key].has(value), `${path} duplicate ${key}: ${value}`);
+      seen[key].add(value);
+    }
+    if (path === '/') continue;
+    assert.match(html, /<meta property="og:url" content="[^"]+">/, path);
+    assert.ok(html.includes(`<meta property="og:url" content="${url}">`), `${path} og:url`);
+    const md = await request(`${path}.md`);
+    assert.equal(md.status, 200, `${path}.md`);
+    assert.match(md.headers.get('content-type'), /^text\/markdown/i, `${path}.md`);
+    assert.equal(response.headers.get('link'), `<${path}.md>; rel="alternate"; type="text/markdown"`, path);
+    for (const variant of [`${path}/`, `${path}.html`]) {
+      const redirect = await request(variant, { redirect: 'manual' });
+      assert.equal(redirect.status, 301, variant);
+      assert.equal(new URL(redirect.headers.get('location'), origin).pathname, path, variant);
+    }
+  }
+});
+
+test('English and Spanish help pages are reciprocal translations', async () => {
+  const site = `https://${brand.domain}`;
+  for (const [path, lang] of [['/help', 'en'], ['/es/ayuda', 'es']]) {
+    const html = await (await request(path)).text();
+    assert.ok(html.includes(`<html lang="${lang}">`), path);
+    assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="${site}/help">`), path);
+    assert.ok(html.includes(`<link rel="alternate" hreflang="es" href="${site}/es/ayuda">`), path);
+    assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${site}/help">`), path);
   }
 });
 

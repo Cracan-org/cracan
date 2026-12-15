@@ -9,7 +9,7 @@ const markdown = (destination) => ({ source: destination, headers: [
   { key: 'Content-Type', value: 'text/markdown; charset=utf-8' },
 ] });
 
-export async function writePublicContent(html, brand, help = null) {
+export async function writePublicContent(html, brand) {
   const site = `https://${brand.domain}`;
   const alternate = '<link rel="alternate" type="text/markdown" href="/home.md">';
   const heading = brand.title.join(' ');
@@ -31,7 +31,8 @@ export async function writePublicContent(html, brand, help = null) {
     writeFile(`dist/${path}`, html.replace('</head>', () => metadata + '</head>')
       .replace('<div id="root"></div>', () => `<div id="root">${content}</div>`));
 
-  await writeFile('dist/app-shell.html', html);
+  // The shell serves only signed-in routes (/dashboard, /newsletter): keep it out of search.
+  await writeFile('dist/app-shell.html', html.replace('</head>', '<meta name="robots" content="noindex"></head>'));
   await writePage('index.html', homepage, alternate);
   await writeFile('dist/home.md', [
     `# ${escapeMarkdown(brand.name)}`, '', escapeMarkdown(heading), '',
@@ -41,15 +42,6 @@ export async function writePublicContent(html, brand, help = null) {
     ...links.map(([label, url]) => `- [${escapeMarkdown(label)}](${new URL(url, site).href})`), '',
   ].join('\n'));
 
-  if (help) {
-    await writePage('public-help.html', `<main id="main" class="wrap">
-      <p><a href="/">${escapeHtml(brand.name)}</a></p>
-      <h1>Get help</h1>
-      <p>${escapeHtml(brand.notice)}</p>
-      <h2>First steps</h2><ol>${help.firstSteps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
-      <h2>Find legal help</h2><ul>${linkList(help.legalHelp.map(([name, , url]) => [name, url]))}</ul>
-    </main>`);
-  }
 }
 
 export const publicHeaders = [

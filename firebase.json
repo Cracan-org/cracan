@@ -8,41 +8,15 @@
       ".well-known/!(security.txt)",
       ".well-known/!(security.txt)/**"
     ],
+    "cleanUrls": true,
+    "trailingSlash": false,
     "rewrites": [
       {
-        "source": "/help{,/}",
-        "destination": "/public-help.html"
-      },
-      {
-        "source": "/es/ayuda{,/}",
+        "source": "/dashboard",
         "destination": "/app-shell.html"
       },
       {
-        "source": "/volunteer{,/}",
-        "destination": "/app-shell.html"
-      },
-      {
-        "source": "/events{,/}",
-        "destination": "/app-shell.html"
-      },
-      {
-        "source": "/chapters{,/}",
-        "destination": "/app-shell.html"
-      },
-      {
-        "source": "/guidelines{,/}",
-        "destination": "/app-shell.html"
-      },
-      {
-        "source": "/privacy{,/}",
-        "destination": "/app-shell.html"
-      },
-      {
-        "source": "/dashboard{,/}",
-        "destination": "/app-shell.html"
-      },
-      {
-        "source": "/newsletter{,/}",
+        "source": "/newsletter",
         "destination": "/app-shell.html"
       }
     ],
@@ -62,6 +36,105 @@
           {
             "key": "Content-Type",
             "value": "text/markdown; charset=utf-8"
+          }
+        ]
+      },
+      {
+        "source": "/help",
+        "headers": [
+          {
+            "key": "Link",
+            "value": "</help.md>; rel=\"alternate\"; type=\"text/markdown\""
+          }
+        ]
+      },
+      {
+        "source": "/es/ayuda",
+        "headers": [
+          {
+            "key": "Link",
+            "value": "</es/ayuda.md>; rel=\"alternate\"; type=\"text/markdown\""
+          }
+        ]
+      },
+      {
+        "source": "/volunteer",
+        "headers": [
+          {
+            "key": "Link",
+            "value": "</volunteer.md>; rel=\"alternate\"; type=\"text/markdown\""
+          }
+        ]
+      },
+      {
+        "source": "/events",
+        "headers": [
+          {
+            "key": "Link",
+            "value": "</events.md>; rel=\"alternate\"; type=\"text/markdown\""
+          }
+        ]
+      },
+      {
+        "source": "/chapters",
+        "headers": [
+          {
+            "key": "Link",
+            "value": "</chapters.md>; rel=\"alternate\"; type=\"text/markdown\""
+          }
+        ]
+      },
+      {
+        "source": "/guidelines",
+        "headers": [
+          {
+            "key": "Link",
+            "value": "</guidelines.md>; rel=\"alternate\"; type=\"text/markdown\""
+          }
+        ]
+      },
+      {
+        "source": "/privacy",
+        "headers": [
+          {
+            "key": "Link",
+            "value": "</privacy.md>; rel=\"alternate\"; type=\"text/markdown\""
+          }
+        ]
+      },
+      {
+        "source": "**/*.md",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "text/markdown; charset=utf-8"
+          }
+        ]
+      },
+      {
+        "source": "/dashboard",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
+        "source": "/newsletter",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
+        "source": "/app-shell",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
           }
         ]
       },

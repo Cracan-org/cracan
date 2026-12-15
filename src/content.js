@@ -140,3 +140,51 @@ export const chapterRoles = [
   ['Mutual aid', 'Food and supply handouts, cleanups and other ways neighbors take care of each other.'],
   ['Teach and share', 'Know-your-rights workshops and local guides to agencies, deadlines and legal help.'],
 ];
+
+// Title, search description, heading and intro for each public page. Used by
+// the React pages and by scripts/prerender.mjs, which writes a static HTML
+// copy of each page for search engines and visitors without JavaScript.
+export const pageCopy = {
+  volunteer: {
+    title: 'Volunteer',
+    description: 'Volunteer with CRACAN from anywhere: court watching, public records, translation, peer support, organizing, food handouts and more.',
+    h1: 'Bring what you’ve got. We’ll find a way to use it.',
+    lead: 'CRACAN runs on people. Whether you’ve been through a rights violation yourself or just want to stand with your neighbors, there’s a place for you, anywhere in the world.',
+  },
+  events: {
+    title: 'Community events',
+    description: 'CRACAN community events are coming soon: food handouts, neighborhood cleanups, court watching, council watch and know-your-rights workshops.',
+    h1: 'Show up. Stand together.',
+    lead: 'Civil rights and civic action happen in person too. We’re planning our first Oakland events now. Sign up to volunteer and you’ll hear first when they’re scheduled.',
+    soon: ['Events coming soon.', 'Nothing is scheduled yet. We’ll only list an event here once its date and place are confirmed.'],
+    planTitle: 'What we’re planning',
+    planIntro: 'These are the kinds of events CRACAN chapters will run. Want to lead one where you live? Propose it and we’ll help you get it started.',
+  },
+  chapters: {
+    title: 'Chapters',
+    description: 'Start a CRACAN chapter in your city. Local groups help neighbors after rights violations, show up together and push for change. Oakland is the first.',
+    h1: 'CRACAN grows one city at a time.',
+    lead: 'A chapter is a local group of people who help neighbors after a rights violation, show up together, and push for change where they live. Anyone, anywhere can start one.',
+    oakland: ['Oakland, California, USA', 'CRACAN’s first chapter is getting organized. No meetings are scheduled yet. Volunteer to be part of the founding group, and we’ll reach out when the first meeting is set.'],
+  },
+  guidelines: {
+    title: 'Community guidelines',
+    description: 'How CRACAN keeps its community safe: protect people and open cases, share experience rather than legal advice, and organize lawfully and peacefully.',
+    h1: 'Community guidelines',
+    lead: 'CRACAN brings together people who’ve been hurt and people who want to help. These guidelines keep that space safe, useful and worth coming back to. They apply on this site, in our community spaces, and at CRACAN events.',
+    report: ['Report a concern', 'Describe what happened and where, without sharing anyone’s private information. If someone is in danger, call 911 or your local emergency number first.'],
+  },
+  privacy: {
+    title: 'Privacy',
+    description: 'What CRACAN saves when you sign in, volunteer or ask to start a chapter, who can see it, and how to delete it. No ads, no trackers, no case files.',
+    h1: 'Privacy, in plain language.',
+    lead: 'This site uses Firebase Authentication for Google sign-in. Signing in shares your Google account ID, name, email address, and profile picture with this site. We do not receive your Google password or access to your Gmail.',
+  },
+};
+
+// Privacy page sections. "{contact}" is replaced by the contact email link.
+export const privacySections = [
+  ['What we save', 'Your dashboard stores the display name, general interest or goal, saved resource selections, and last-update time you choose to save. If you sign up to volunteer, we also save the name, email, city and country, skills, availability, languages and note you enter, so CRACAN organizers can contact you. If you ask to start a chapter, we save the name, email, city, country and answers you enter for the same reason. These are stored in this site’s Firebase project and are accessible to your account and authorized CRACAN organizers. We never sell your information. Hosting and authentication providers may process security and service logs.'],
+  ['Your choices', 'You can clear your dashboard data in the dashboard and withdraw your volunteer sign-up or chapter request on those pages at any time. To request deletion of your sign-in account or ask a privacy question, contact {contact}. Do not email sensitive case information.'],
+  ['What this site is for', 'CRACAN is a community network, not a law firm. It does not accept case reports, evidence, or information about children. No advertising or analytics trackers have been added. Links to other organizations are resources, not claims of partnership.'],
+];

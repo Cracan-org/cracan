@@ -1,6 +1,6 @@
 import React from 'react';
 import {ArrowUpRight, ArrowRight, Check, LifeBuoy, HandHeart, Clock, FileText, Scale, Globe, MessagesSquare, ShieldAlert, Users, Trash2, RefreshCw, Printer, Calendar, MapPin, Flag} from 'lucide-react';
-import {guidelines, eventTypes} from './content';
+import {guidelines, eventTypes, pageCopy} from './content';
 
 export function Link({to, go, className, children, ...rest}) {
   const external = /^(https?:|mailto:)/.test(to);
@@ -186,9 +186,9 @@ export function Events({brand, go}) {
   return <div className="wrap guide">
     <header className="guide-head">
       <p className="eyebrow"><Calendar size={15}/> Community events</p>
-      <h1>Show up. Stand together.</h1>
-      <p className="lead">Civil rights and civic action happen in person too. We’re planning our first Oakland events now. Sign up to volunteer and you’ll hear first when they’re scheduled.</p>
-      <div className="emergency soon" role="note"><Calendar size={22}/><p><strong>Events coming soon.</strong> Nothing is scheduled yet. We’ll only list an event here once its date and place are confirmed.</p></div>
+      <h1>{pageCopy.events.h1}</h1>
+      <p className="lead">{pageCopy.events.lead}</p>
+      <div className="emergency soon" role="note"><Calendar size={22}/><p><strong>{pageCopy.events.soon[0]}</strong> {pageCopy.events.soon[1]}</p></div>
       <div className="hero-actions events-actions">
         <Link className="button" to="/volunteer" go={go}>Get notified: volunteer <HandHeart size={18}/></Link>
         <a className="button outline" href={propose}>Propose an event <ArrowUpRight size={18}/></a>
@@ -197,8 +197,8 @@ export function Events({brand, go}) {
     <section className="guide-section">
       <div className="guide-label"><span>01</span><Users size={22}/></div>
       <div>
-        <h2>What we’re planning</h2>
-        <p>These are the kinds of events CRACAN chapters will run. Want to lead one where you live? Propose it and we’ll help you get it started.</p>
+        <h2>{pageCopy.events.planTitle}</h2>
+        <p>{pageCopy.events.planIntro}</p>
         <div className="events-grid">{eventTypes.map(([tag, title, desc]) =>
           <article key={title} className="event-card"><span className="tag">{tag}</span><h3>{title}</h3><p>{desc}</p></article>)}</div>
       </div>
@@ -210,11 +210,11 @@ export function Events({brand, go}) {
 export function Guidelines({brand, go}) {
   return <section className="wrap legal">
     <p className="eyebrow">Community</p>
-    <h1>Community guidelines</h1>
-    <p>CRACAN brings together people who’ve been hurt and people who want to help. These guidelines keep that space safe, useful and worth coming back to. They apply on this site, in our community spaces, and at CRACAN events.</p>
+    <h1>{pageCopy.guidelines.h1}</h1>
+    <p>{pageCopy.guidelines.lead}</p>
     <ol className="guidelines">{guidelines.map(([title, text]) => <li key={title}><h2>{title}</h2><p>{text}</p></li>)}</ol>
-    <h2>Report a concern</h2>
-    <p>Email <a href={'mailto:' + brand.contact}>{brand.contact}</a>. Describe what happened and where, without sharing anyone’s private information. If someone is in danger, call 911 or your local emergency number first.</p>
+    <h2>{pageCopy.guidelines.report[0]}</h2>
+    <p>Email <a href={'mailto:' + brand.contact}>{brand.contact}</a>. {pageCopy.guidelines.report[1]}</p>
     <Link className="button" to="/" go={go}>Back to home <ArrowRight size={17}/></Link>
   </section>;
 }
