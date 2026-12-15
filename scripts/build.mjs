@@ -5,7 +5,7 @@ import { brands } from '../src/brands.js';
 import { publicHeaders, writePublicContent } from './public-content.mjs';
 import { llmsTxt, seoHead } from './seo.mjs';
 import { profile } from './site-profile.mjs';
-import { firstSteps, legalHelp } from '../src/content.js';
+import { writePublicPages } from './prerender.mjs';
 
 // Builds the CRACAN site into dist/ and writes firebase.json for it.
 const key = 'cracan';
@@ -19,7 +19,9 @@ let html = await readFile(htmlPath, 'utf8');
 html = html
   .replace('<title>A new beginning</title>', `<title>${brand.name} — ${brand.eyebrow.replaceAll('&', '&amp;')}</title>`)
   .replace('A new place for ideas, community, and meaningful action.', brand.description);
-await writePublicContent(html, brand, { firstSteps, legalHelp });
+await writePublicContent(html, brand);
+// Static, indexable copies of every other public page (see scripts/prerender.mjs).
+const publicPageList = await writePublicPages(html, brand);
 
 // Canonical, social cards and JSON-LD go on the public homepage only, not the app shell.
 const homepage = await readFile('dist/index.html', 'utf8');
@@ -27,8 +29,11 @@ await writeFile('dist/index.html', homepage.replace('</head>', () => seoHead(bra
 
 // Real robots.txt and sitemap (otherwise the SPA rewrite serves index.html for them).
 const site = `https://${brand.domain}`;
-await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nDisallow: /dashboard\n\nSitemap: ${site}/sitemap.xml\n`);
-const pages = [['/', '1.0'], ['/help', '0.9'], ['/es/ayuda', '0.9'],['/volunteer', '0.8'], ['/events', '0.7'], ['/chapters', '0.7'],['/guidelines', '0.5'], ['/privacy', '0.3']];
+await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\n\nSitemap: ${site}/sitemap.xml\n`);
+// Private routes are kept out of search by noindex (meta tag and X-Robots-Tag), not robots.txt,
+// so crawlers can see the directive.
+const priority = { '/help': '0.9', '/es/ayuda': '0.9', '/volunteer': '0.8', '/events': '0.7', '/chapters': '0.7', '/guidelines': '0.5', '/privacy': '0.3' };
+const pages = [['/', '1.0'], ...publicPageList.map(({ path }) => [path, priority[path] ?? '0.5'])];
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' });
 await writeFile('dist/version.txt', revision);
 await writeFile('dist/llms.txt', llmsTxt(brand, profile));
@@ -37,12 +42,20 @@ await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<ur
 await writeFile('firebase.json', JSON.stringify({
   hosting: {
     site: brand.project, public: 'dist', ignore: ['**/.!(well-known)', '**/.!(well-known)/**', '.well-known/!(security.txt)', '.well-known/!(security.txt)/**'],
-    rewrites: [
-      { source: '/help{,/}', destination: '/public-help.html' },
-      ...['/es/ayuda', '/volunteer', '/events', '/chapters', '/guidelines', '/privacy', '/dashboard', '/newsletter'].map(path => ({ source: `${path}{,/}`, destination: '/app-shell.html' })),
-    ],
+    // Public pages are real files (dist/help.html …) served at /help by cleanUrls.
+    // Trailing slashes and .html URLs redirect to the one canonical form.
+    cleanUrls: true,
+    trailingSlash: false,
+    rewrites: ['/dashboard', '/newsletter'].map(path => ({ source: path, destination: '/app-shell.html' })),
     headers: [
       ...publicHeaders,
+      ...publicPageList.map(({ path }) => ({ source: path, headers: [
+        { key: 'Link', value: `<${path}.md>; rel="alternate"; type="text/markdown"` },
+      ] })),
+      { source: '**/*.md', headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }] },
+      ...['/dashboard', '/newsletter', '/app-shell'].map(source => ({ source, headers: [
+        { key: 'X-Robots-Tag', value: 'noindex' },
+      ] })),
       { source: '/.well-known/security.txt', headers: [
         { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
       ] },

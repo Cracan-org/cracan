@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {ArrowUpRight, ArrowRight, Check, LifeBuoy, HandHeart, Clock, FileText, Scale, Globe, MessagesSquare, ShieldAlert, Users, Trash2, RefreshCw, Printer, Calendar, MapPin, Flag} from 'lucide-react';
 import {db, doc, getDoc, setDoc, deleteDoc, serverTimestamp, collection, getDocs} from './data';
-import {skills, availability, chapterRoles} from './content';
+import {skills, availability, chapterRoles, pageCopy} from './content';
 import {Link} from './pages';
 
 // Pages that read or write Firestore. Loaded on demand so public pages
@@ -45,8 +45,8 @@ export function Volunteer({brand, go, user, ready, busy: authBusy, login}) {
   return <div className="wrap guide">
     <header className="guide-head">
       <p className="eyebrow"><HandHeart size={15}/> Volunteer</p>
-      <h1>Bring what you’ve got. We’ll find a way to use it.</h1>
-      <p className="lead">CRACAN runs on people. Whether you’ve been through a rights violation yourself or just want to stand with your neighbors, there’s a place for you, anywhere in the world.</p>
+      <h1>{pageCopy.volunteer.h1}</h1>
+      <p className="lead">{pageCopy.volunteer.lead}</p>
     </header>
     <section className="skill-grid" aria-label="Ways to help">{skills.map(([id, title, desc]) => <article key={id}><h3>{title}</h3><p>{desc}</p></article>)}</section>
 
@@ -119,8 +119,8 @@ export function Chapters({brand, go, user, ready, busy: authBusy, login}) {
   return <div className="wrap guide">
     <header className="guide-head">
       <p className="eyebrow"><Flag size={15}/> Chapters</p>
-      <h1>CRACAN grows one city at a time.</h1>
-      <p className="lead">A chapter is a local group of people who help neighbors after a rights violation, show up together, and push for change where they live. Anyone, anywhere can start one.</p>
+      <h1>{pageCopy.chapters.h1}</h1>
+      <p className="lead">{pageCopy.chapters.lead}</p>
     </header>
 
     <section className="guide-section">
@@ -129,8 +129,8 @@ export function Chapters({brand, go, user, ready, busy: authBusy, login}) {
         <h2>Chapters</h2>
         <article className="chapter-card">
           <div className="event-meta"><span className="tag">First chapter</span><span className="tag forming">Forming now</span></div>
-          <h3>Oakland, California, USA</h3>
-          <p>CRACAN’s first chapter is getting organized. No meetings are scheduled yet. Volunteer to be part of the founding group, and we’ll reach out when the first meeting is set.</p>
+          <h3>{pageCopy.chapters.oakland[0]}</h3>
+          <p>{pageCopy.chapters.oakland[1]}</p>
           <div className="events-home-actions">
             <Link className="button" to="/volunteer" go={go}>Join the Oakland chapter <HandHeart size={17}/></Link>
             <Link className="text-button" to="/events" go={go}>Planned events <ArrowRight size={16}/></Link>
