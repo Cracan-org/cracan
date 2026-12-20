@@ -176,7 +176,7 @@ export const pageCopy = {
   },
   privacy: {
     title: 'Privacy',
-    description: 'What CRACAN saves when you sign in, volunteer or ask to start a chapter, who can see it, and how to delete it. No ads, no trackers, no case files.',
+    description: 'What CRACAN saves when you sign in, volunteer or ask to start a chapter, who can see it, and how to delete it. No ads or case files. Visit counting is optional.',
     h1: 'Privacy, in plain language.',
     lead: 'This site uses Firebase Authentication for Google sign-in. Signing in shares your Google account ID, name, email address, and profile picture with this site. We do not receive your Google password or access to your Gmail.',
   },
@@ -186,5 +186,5 @@ export const pageCopy = {
 export const privacySections = [
   ['What we save', 'Your dashboard stores the display name, general interest or goal, saved resource selections, and last-update time you choose to save. If you sign up to volunteer, we also save the name, email, city and country, skills, availability, languages and note you enter, so CRACAN organizers can contact you. If you ask to start a chapter, we save the name, email, city, country and answers you enter for the same reason. These are stored in this site’s Firebase project and are accessible to your account and authorized CRACAN organizers. We never sell your information. Hosting and authentication providers may process security and service logs.'],
   ['Your choices', 'You can clear your dashboard data in the dashboard and withdraw your volunteer sign-up or chapter request on those pages at any time. To request deletion of your sign-in account or ask a privacy question, contact {contact}. Do not email sensitive case information.'],
-  ['What this site is for', 'CRACAN is a community network, not a law firm. It does not accept case reports, evidence, or information about children. No advertising or analytics trackers have been added. Links to other organizations are resources, not claims of partnership.'],
+  ['What this site is for', 'CRACAN is a community network, not a law firm. It does not accept case reports, evidence, or information about children. No advertising trackers are used. Optional Cloudflare Web Analytics counts visits on selected public pages only with your permission. It receives page addresses, referrers and browser performance data. Change your choice in Analytics settings at the bottom of the homepage. This browser stores your choice. Links to other organizations are resources, not claims of partnership.'],
 ];
