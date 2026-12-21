@@ -99,6 +99,7 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-size:13px;font-weight:60
 
 /* Site header and slide-out menu (src/site-header.jsx). Class selectors here
    override the older bare `nav` rules, which hide every nav on phones. */
+.site-header{position:sticky;top:0;z-index:20}
 .site-header .nav{justify-content:flex-start;gap:16px}
 .site-header .wordmark{margin-right:auto}
 .site-header nav.site-nav{display:flex;position:static;padding:0;border:0;background:none;gap:28px;align-items:center;font-size:14px;font-weight:500}

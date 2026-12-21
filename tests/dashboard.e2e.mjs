@@ -14,18 +14,51 @@ try{
  await popup.locator('#display-name-input').fill('Test User');
  await popup.getByRole('button',{name:'Sign in with Google.com',exact:true}).click();
  await page.getByRole('heading',{name:'Hello, Test.'}).waitFor();
+ for (const [name, href] of Object.entries({
+   Volunteer: '/volunteer', Chapters: '/chapters', Events: '/events', Newsletter: '/newsletter',
+ })) {
+   await expect(page.locator('.dashboard-shortcuts').getByRole('link',{name: new RegExp(name)})).toHaveAttribute('href',href);
+ }
+ const menuButton = page.getByRole('button',{name:'Open menu'});
+ await menuButton.click();
+ const drawer = page.getByRole('dialog',{name:'Dashboard menu'});
+ await expect(drawer).toBeVisible();
+ await expect(drawer.getByRole('link',{name:'Admin tools'})).toHaveCount(0);
+ await page.keyboard.press('Escape');
+ await expect(drawer).toBeHidden();
+ await expect(menuButton).toBeFocused();
+ await menuButton.click();
+ await drawer.getByRole('link',{name:'Profile & account'}).click();
+ await expect(drawer).toBeHidden();
+ await expect(page.locator('#dashboard-profile')).toBeFocused();
+ await page.evaluate(() => window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}));
+ await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+ await expect.poll(async () => (await page.locator('.site-header').boundingBox())?.y).toBe(0);
  await page.getByLabel('Display name',{exact:true}).fill('Saved Test Name');
  await page.getByLabel('What would you like to explore?').fill('Explore community resources');
  await page.getByRole('button',{name:'Save profile',exact:true}).click();
  await page.getByRole('status').filter({hasText:'Saved to your account.'}).waitFor();
  await page.getByRole('button',{name:'Save Get help now',exact:true}).click();
  await expect(page.getByRole('button',{name:'Unsave Get help now',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('link',{name:/Saved resources/}).click();
+ await expect(page.getByRole('button',{name:'Saved (1)',exact:true})).toHaveAttribute('aria-pressed','true');
+ const resources = page.getByRole('region',{name:'Your resources',exact:true});
+ await expect(resources.getByRole('article')).toHaveCount(1);
+ await expect(resources.getByRole('link',{name:'Get help now'})).toBeVisible();
  await page.reload();
  await expect(page.getByLabel('Display name',{exact:true})).toHaveValue('Saved Test Name');
  await expect(page.getByLabel('What would you like to explore?')).toHaveValue('Explore community resources');
  await expect(page.getByRole('button',{name:'Unsave Get help now',exact:true})).toHaveAttribute('aria-pressed','true');
  await page.screenshot({path:(process.env.SHOT_DIR||'screenshots')+'/dashboard-tested.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});
+ await menuButton.click();
+ await expect(drawer).toBeVisible();
+ await expect.poll(async () => Math.round((await drawer.boundingBox())?.x ?? -1000)).toBe(0);
+ await drawer.getByRole('button',{name:'Close menu'}).click();
+ await expect(drawer).toBeHidden();
+ await page.evaluate(() => window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}));
+ await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+ await expect.poll(async () => (await page.locator('.site-header').boundingBox())?.y).toBe(0);
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Dashboard overflows mobile viewport');
  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear my dashboard data'}).click();
  await page.getByRole('status').filter({hasText:'Dashboard data cleared.'}).waitFor();
