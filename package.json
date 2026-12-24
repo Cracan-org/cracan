@@ -10,15 +10,15 @@
     "test:hosting": "npm run build && firebase emulators:exec --only hosting --project demo-readiness \"node --test tests/hosting.test.mjs\""
   },
   "dependencies": {
-    "firebase": "^13.5.0",
+    "firebase": "^13.5.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "lucide-react": "^1.90.0"
+    "lucide-react": "^1.94.0"
   },
   "devDependencies": {
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "@firebase/rules-unit-testing": "^6.0.0",
-    "@playwright/test": "^1.66.0"
+    "@playwright/test": "^1.66.1"
   },
   "overrides": {
     "@grpc/grpc-js": "^1.13.6"
