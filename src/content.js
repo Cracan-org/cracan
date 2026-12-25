@@ -50,7 +50,7 @@ export const firstSteps = [
 export const deadlines = [
   ['Claim against a California city, county or state agency (for money damages)', 'Usually 6 months',
     'Under the California Government Claims Act you generally must file a written claim with the agency within six months of the incident before you can sue it in state court.',
-    'California DGS: Government Claims', 'https://www.dgs.ca.gov/ORIM/Services/Page-Content/Office-of-Risk-and-Insurance-Management-Services-List-Folder/Government-Claims'],
+    'California Courts: government claims', 'https://selfhelp.courts.ca.gov/civil-lawsuit/government-claim'],
   ['Federal civil rights lawsuit (42 U.S.C. § 1983) in California', 'Usually 2 years',
     'Federal civil rights claims borrow the state’s personal-injury time limit, which in California is generally two years from the violation.',
     'N.D. Cal. help for people without a lawyer', 'https://cand.uscourts.gov/pro-se-litigants/'],
@@ -58,7 +58,7 @@ export const deadlines = [
     'Employment complaints generally must reach CRD within three years of the last harm; most other kinds, such as housing, within one year.',
     'CRD complaint process', 'https://calcivilrights.ca.gov/complaintprocess/'],
   ['Federal job discrimination charge with the EEOC', '180 or 300 days',
-    'Usually 180 days, extended to 300 days where a state agency also enforces the law (as in California).',
+    'Usually 180 days, extended to 300 days where a state agency also enforces the law (as in California). Federal employees usually have only 45 days to contact their agency’s EEO counselor.',
     'EEOC: filing a charge', 'https://www.eeoc.gov/filing-charge-discrimination'],
 ];
 
@@ -69,7 +69,7 @@ export const reportTo = [
   ['California Civil Rights Department', 'Discrimination in work, housing, businesses and state programs in California.', 'https://calcivilrights.ca.gov/complaintprocess/'],
   ['California Attorney General', 'Statewide consumer, civil rights and public-agency concerns.', 'https://oag.ca.gov'],
   ['Oakland Community Police Review Agency', 'Complaints about Oakland Police Department officers.', 'https://www.oaklandca.gov/Government/Departments/Community-Police-Review-Agency'],
-  ['HUD fair housing', 'Housing discrimination anywhere in the U.S.', 'https://www.hud.gov/fairhousing'],
+  ['HUD fair housing', 'Housing discrimination anywhere in the U.S.', 'https://www.hud.gov/stat/fheo/intake-investigation'],
 ];
 
 export const legalHelp = [
@@ -114,6 +114,7 @@ export const helpEn = {
   deadlinesTitle: 'Deadlines you can’t afford to miss',
   deadlinesIntro: 'Many people lose strong cases only because they filed too late. These are common time limits in California and under federal law. There are exceptions, and some can be shorter, so confirm yours with a lawyer right away.',
   deadlines,
+  calculator: ['/deadlines', 'Work out my deadlines'],
   reportTitle: 'Where to report it',
   reportIntro: 'Reporting creates an official record and can lead to investigations or policy changes. It usually does not stop the clock on lawsuit deadlines.',
   reportLabel: 'Where to report',

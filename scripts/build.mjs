@@ -32,7 +32,7 @@ const site = `https://${brand.domain}`;
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\n\nSitemap: ${site}/sitemap.xml\n`);
 // Private routes are kept out of search by noindex (meta tag and X-Robots-Tag), not robots.txt,
 // so crawlers can see the directive.
-const priority = { '/help': '0.9', '/es/ayuda': '0.9', '/volunteer': '0.8', '/events': '0.7', '/chapters': '0.7', '/guidelines': '0.5', '/privacy': '0.3' };
+const priority = { '/help': '0.9', '/es/ayuda': '0.9', '/deadlines': '0.9', '/es/plazos': '0.9', '/volunteer': '0.8', '/events': '0.7', '/chapters': '0.7', '/guidelines': '0.5', '/privacy': '0.3' };
 const pages = [['/', '1.0'], ...publicPageList.map(({ path }) => [path, priority[path] ?? '0.5'])];
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' });
 await writeFile('dist/version.txt', revision);

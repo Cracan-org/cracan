@@ -128,14 +128,14 @@ test('every sitemap URL is a unique, prerendered page with its own canonical', a
   }
 });
 
-test('English and Spanish help pages are reciprocal translations', async () => {
+test('English and Spanish pages are reciprocal translations', async () => {
   const site = `https://${brand.domain}`;
-  for (const [path, lang] of [['/help', 'en'], ['/es/ayuda', 'es']]) {
+  for (const [en, es] of [['/help', '/es/ayuda'], ['/deadlines', '/es/plazos']]) for (const [path, lang] of [[en, 'en'], [es, 'es']]) {
     const html = await (await request(path)).text();
     assert.ok(html.includes(`<html lang="${lang}">`), path);
-    assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="${site}/help">`), path);
-    assert.ok(html.includes(`<link rel="alternate" hreflang="es" href="${site}/es/ayuda">`), path);
-    assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${site}/help">`), path);
+    assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="${site}${en}">`), path);
+    assert.ok(html.includes(`<link rel="alternate" hreflang="es" href="${site}${es}">`), path);
+    assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${site}${en}">`), path);
   }
 });
 
