@@ -15,6 +15,7 @@ export const profile = {
     ['Home', '/', 'what CRACAN is and who it is for'],
     ['Get help', '/help', 'first steps after a civil rights violation and where to find legal help (Markdown: /help.md)'],
     ['Obtener ayuda (Spanish)', '/es/ayuda', 'the Get Help guide in Spanish (Markdown: /es/ayuda.md)'],
+    ['Deadline calculator', '/deadlines', 'estimates filing deadlines for civil rights claims in California and the U.S.; runs on the visitor’s device (Spanish: /es/plazos)'],
     ['Volunteer', '/volunteer', 'offer skills or time'],
     ['Events', '/events', 'planned kinds of community events; none scheduled yet'],
     ['Chapters', '/chapters', 'local chapters and how to start one'],

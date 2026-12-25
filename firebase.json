@@ -58,6 +58,24 @@
         ]
       },
       {
+        "source": "/deadlines",
+        "headers": [
+          {
+            "key": "Link",
+            "value": "</deadlines.md>; rel=\"alternate\"; type=\"text/markdown\""
+          }
+        ]
+      },
+      {
+        "source": "/es/plazos",
+        "headers": [
+          {
+            "key": "Link",
+            "value": "</es/plazos.md>; rel=\"alternate\"; type=\"text/markdown\""
+          }
+        ]
+      },
+      {
         "source": "/volunteer",
         "headers": [
           {

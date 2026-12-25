@@ -1,0 +1,34 @@
+/* Deadline calculator (src/deadline-page.jsx). Loaded only with that page. */
+.calculator{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 36px 36px;max-width:860px}
+.calculator legend,.calculator .date-question>label{font-size:16px;font-weight:600}
+.choices{display:grid;gap:8px}
+.choice{display:flex;align-items:center;gap:12px;margin:0;border:1px solid var(--line);border-radius:8px;padding:13px 16px;font-size:15px;font-weight:500;line-height:1.45;cursor:pointer;background:var(--bg)}
+.choice:hover{border-color:var(--ink)}
+.choice.on{background:var(--accent);border-color:var(--accent)}
+.choice input{width:18px;height:18px;flex-shrink:0;margin:0;accent-color:var(--ink)}
+.choice:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.date-question{margin-top:26px}
+.date-question>label{margin:0 0 10px}
+.date-question input{max-width:240px;font-size:16px}
+.deadline-page .hint{font-size:13px;line-height:1.6}
+.deadline-results,.deadline-warnings{max-width:860px;margin-top:44px;scroll-margin-top:110px}
+.deadline-results h2,.deadline-warnings h2{font-size:clamp(26px,2.6vw,34px)}
+.deadline-results ol{list-style:none;padding:0;margin:22px 0;display:grid;gap:12px}
+.result{display:grid;grid-template-columns:210px 1fr;gap:24px;background:var(--white);border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:8px;padding:22px}
+.result.soon{border-left-color:#b3410f}
+.result.passed,.result.unknown{border-left-color:var(--muted)}
+.result time,.result-date strong{display:block;font-family:Manrope,sans-serif;font-size:18px;font-weight:700;line-height:1.35}
+.result.passed time{text-decoration:line-through;color:var(--muted)}
+.result-status{display:inline-block;margin-top:10px;border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600;background:var(--accent)}
+.result.soon .result-status{background:#b3410f;color:#fff}
+.result.passed .result-status{background:var(--soft)}
+.result h3{font-size:18px;letter-spacing:-.3px;line-height:1.35}
+.result p{font-size:14px;color:var(--muted);margin:8px 0}
+.result .result-limit{color:var(--ink);font-weight:600}
+.result a{display:inline-flex;gap:5px;align-items:center;font-size:13px;font-weight:600}
+.result-actions{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin-top:22px}
+.result-actions .button{gap:12px}
+.deadline-warnings{border-top:1px solid var(--line);padding-top:34px}
+.deadline-warnings ul{padding-left:20px;display:grid;gap:10px;margin:18px 0 26px;font-size:15px;line-height:1.65;color:var(--muted)}
+@media(max-width:700px){.calculator{padding:4px 20px 24px}.result{grid-template-columns:1fr;gap:14px;padding:18px}.date-question input{max-width:none}.result-actions .button{width:100%}}
+@media print{.calculator,.deadline-page .lang-switch{display:none}.result{break-inside:avoid}}

@@ -16,6 +16,7 @@ const VolunteerAdmin = lazyNamed(loadForms, 'VolunteerAdmin');
 const ChapterAdmin = lazyNamed(loadForms, 'ChapterAdmin');
 const AdminPanel = lazyNamed(loadForms, 'AdminPanel');
 const Dashboard = lazy(() => import('./dashboard'));
+const Deadlines = lazy(() => import('./deadline-page'));
 const loadNewsletter = () => import('./newsletter/Newsletter');
 const NewsletterAdminTabs = lazyNamed(loadNewsletter, 'NewsletterAdminTabs');
 const NewsletterSubscription = lazyNamed(loadNewsletter, 'NewsletterSubscription');
@@ -25,7 +26,7 @@ import {helpEs} from './content.es';
 import './style.css';
 
 const brand = brands[__SITE__];
-const titles = {'/help': 'Get help', '/es/ayuda': 'Obtener ayuda', '/volunteer': 'Volunteer', '/events': 'Community events', '/chapters': 'Chapters', '/guidelines': 'Community guidelines', '/privacy': 'Privacy', '/dashboard': 'Dashboard'};
+const titles = {'/help': 'Get help', '/es/ayuda': 'Obtener ayuda', '/deadlines': 'Deadline calculator', '/es/plazos': 'Calculadora de plazos', '/volunteer': 'Volunteer', '/events': 'Community events', '/chapters': 'Chapters', '/guidelines': 'Community guidelines', '/privacy': 'Privacy', '/dashboard': 'Dashboard'};
 document.documentElement.dataset.theme = brand.theme;
 function Mark(){const Icon = {sprout:Sprout,network:Network,star:Sparkles}[brand.mark];return <span className="brand-mark">{Icon ? <Icon size={23}/> : 'JJ'}</span>;}
 function Art(){return <div className={'hero-art '+brand.theme} aria-hidden="true"><div className="art-grid"/><span className="art-label">{brand.name} / 001</span>{brand.theme==='garden'?<div className="plant"><div className="stem"/><i className="leaf l1"/><i className="leaf l2"/><i className="leaf l3"/><div className="seed"/><span className="orbit one"/><span className="orbit two"/></div>:brand.theme==='civic'?<div className="civic-art"><div className="column c1"/><div className="column c2"/><div className="column c3"/><div className="sun"/><div className="arc"/></div>:brand.theme==='hope'?<div className="hope-art"><div className="halo h1"/><div className="halo h2"/><div className="halo h3"/><div className="light"/><i className="star s1">✦</i><i className="star s2">✦</i><i className="star s3">✦</i></div>:<div className="personal-art"><span className="giant-j">J<span>J</span></span><div className="personal-ring"/><span className="spark">✳</span></div>}<div className="art-caption"><span>{brand.cardTitle}</span><small>{brand.cardSub}</small></div></div>;}
@@ -66,6 +67,7 @@ function App(){
       </Dashboard>
     </Suspense> : path==='/newsletter' ? <section className="wrap account-gate"><h1>Newsletter</h1>{!ready ? <p>Checking your sign-in…</p> : user ? <Suspense fallback={<Loading/>}><NewsletterSubscription user={user} region="us-west2"/></Suspense> : <><p>Sign in to choose whether to get newsletter updates by email.</p><button type="button" disabled={busy} onClick={()=>login('/newsletter')}>Continue with Google</button>{error&&<p role="alert">{error}</p>}</>}</section> : path==='/privacy' ? <section className="wrap legal"><p className="eyebrow">Your information</p><h1>{pageCopy.privacy.h1}</h1><p>{pageCopy.privacy.lead}</p>{privacySections.map(([h,text])=><React.Fragment key={h}><h2>{h}</h2><p>{text.split('{contact}').map((part,i)=>i?<React.Fragment key={i}><a href={'mailto:'+brand.contact}>{brand.contact}</a>{part}</React.Fragment>:part)}</p></React.Fragment>)}<button className="button" onClick={()=>navigate('/')}>Back to home <ArrowRight size={17}/></button></section> : path==='/help' ? <Help brand={brand} go={navigate} t={helpEn}/>
       : path==='/es/ayuda' ? <Help brand={brand} go={navigate} t={helpEs}/>
+      : path==='/deadlines' || path==='/es/plazos' ? <Suspense fallback={<Loading/>}><Deadlines key={path} spanish={path==='/es/plazos'} go={navigate}/></Suspense>
       : path==='/volunteer' ? <Suspense fallback={<Loading/>}><Volunteer brand={brand} go={navigate} user={user} ready={ready} busy={busy} login={login}/></Suspense>
       : path==='/chapters' ? <Suspense fallback={<Loading/>}><Chapters brand={brand} go={navigate} user={user} ready={ready} busy={busy} login={login}/></Suspense>
       : path==='/events' ? <Events brand={brand} go={navigate}/>
@@ -74,7 +76,7 @@ function App(){
       <section className="wrap"><div className="join"><div><p className="eyebrow">Your own corner of {brand.name}</p><h2>Keep the good things close.</h2><p>Sign in to save resources, manage your volunteer sign-up, and get the first invite to the community.</p></div><button className="button light" onClick={()=>user?navigate('/dashboard'):login()} disabled={!ready||busy}>{user?'My dashboard':'Continue with Google'}<ArrowUpRight size={18}/></button></div>{brand.notice&&<p className="notice">{brand.notice}</p>}</section>
     </>}
     </main>
-    <footer className="wrap"><div><a href="/" className="wordmark"><Mark/>{brand.name}</a><p>{brand.footer}</p></div><div className="footer-links"><a href="/newsletter" onClick={e=>{e.preventDefault();navigate('/newsletter')}}>Newsletter</a><a href={'mailto:'+brand.contact}>Contact <ArrowUpRight size={14}/></a><Link to="/help" go={navigate}>Get help</Link><Link to="/es/ayuda" go={navigate} hrefLang="es" lang="es">Ayuda en español</Link><Link to="/volunteer" go={navigate}>Volunteer</Link><Link to="/events" go={navigate}>Events</Link><Link to="/chapters" go={navigate}>Chapters</Link><Link to="/guidelines" go={navigate}>Guidelines</Link><Link to="/privacy" go={navigate}>Privacy</Link><span>© {new Date().getFullYear()} {brand.name}</span></div></footer>
+    <footer className="wrap"><div><a href="/" className="wordmark"><Mark/>{brand.name}</a><p>{brand.footer}</p></div><div className="footer-links"><a href="/newsletter" onClick={e=>{e.preventDefault();navigate('/newsletter')}}>Newsletter</a><a href={'mailto:'+brand.contact}>Contact <ArrowUpRight size={14}/></a><Link to="/help" go={navigate}>Get help</Link><Link to="/es/ayuda" go={navigate} hrefLang="es" lang="es">Ayuda en español</Link><Link to="/deadlines" go={navigate}>Deadlines</Link><Link to="/volunteer" go={navigate}>Volunteer</Link><Link to="/events" go={navigate}>Events</Link><Link to="/chapters" go={navigate}>Chapters</Link><Link to="/guidelines" go={navigate}>Guidelines</Link><Link to="/privacy" go={navigate}>Privacy</Link><span>© {new Date().getFullYear()} {brand.name}</span></div></footer>
   </>;
 }
 createRoot(document.getElementById('root')).render(<React.StrictMode><App/></React.StrictMode>);

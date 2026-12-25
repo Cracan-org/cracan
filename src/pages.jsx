@@ -42,7 +42,7 @@ export function Home({brand, go, Art}) {
         <h2>Get help</h2>
         <ul>
           <li><Check size={16}/> What to do in the first days</li>
-          <li><Check size={16}/> Deadlines you can’t afford to miss</li>
+          <li><Check size={16}/> <Link to="/deadlines" go={go}>Work out your filing deadlines</Link></li>
           <li><Check size={16}/> Where to report it and who can help</li>
         </ul>
         <Link className="button" to="/help" go={go}>Start the guide <ArrowRight size={17}/></Link>
@@ -141,6 +141,7 @@ export function Help({brand, go, t}) {
       <div>
         <h2>{t.deadlinesTitle}</h2>
         <p>{t.deadlinesIntro}</p>
+        <Link className="button" to={t.calculator[0]} go={go}><Clock size={17}/> {t.calculator[1]}</Link>
         <div className="deadlines">{t.deadlines.map(([what, when, detail, src, url]) =>
           <article key={what}><strong className="deadline">{when}</strong><h3>{what}</h3><p>{detail}</p><a href={url} target="_blank" rel="noreferrer">{src} <ArrowUpRight size={14}/></a></article>)}</div>
       </div>

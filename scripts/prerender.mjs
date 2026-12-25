@@ -10,6 +10,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { helpEn, pageCopy, privacySections, skills, eventTypes, chapterRoles, guidelines } from '../src/content.js';
 import { helpEs } from '../src/content.es.js';
+import { deadlinesEn, deadlinesEs } from '../src/deadline-text.js';
 
 const esc = (value) => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const escMd = (value) => String(value).replace(/[\\[\]*_<>]/g, '\\$&');
@@ -61,6 +62,14 @@ const helpNodes = (t, brand) => [
   ['p', t.notice || brand.notice],
 ];
 
+const deadlineNodes = (t) => [
+  ['h1', t.title], ['p', t.lead], ['strong', t.privacy[0], t.privacy[1]], ['p', t.noScript],
+  ['h2', t.allTitle],
+  ['links', Object.values(t.rules).map(([what, limit, detail, source, url]) => [`${what}: ${limit}`, url, `${detail} ${t.sourceLabel}: ${source}.`])],
+  ['h2', t.warningTitle], ['ul', t.warnings], ['p', t.passedNote],
+  ['links', [[t.helpLink, t.helpPath]]],
+];
+
 export function publicPages(brand) {
   const c = pageCopy;
   const helpPair = [['en', '/help'], ['es', '/es/ayuda']];
@@ -71,6 +80,8 @@ export function publicPages(brand) {
     { path: '/es/ayuda', lang: 'es', title: 'Obtener ayuda', alternates: helpPair,
       description: '¿Violaron tus derechos civiles? Primeros pasos, plazos que no puedes dejar pasar, dónde denunciar y dónde encontrar ayuda legal gratuita.',
       nodes: helpNodes(helpEs, brand) },
+    ...[deadlinesEn, deadlinesEs].map(t => ({ path: t.path, lang: t.lang, title: t.seoTitle, description: t.description,
+      alternates: [['en', deadlinesEn.path], ['es', deadlinesEs.path]], nodes: deadlineNodes(t) })),
     { path: '/volunteer', lang: 'en', title: c.volunteer.title, description: c.volunteer.description, nodes: [
       ['h1', c.volunteer.h1], ['p', c.volunteer.lead],
       ['h2', 'Ways to help'], ['ul', skills.map(([, title, desc]) => `${title}: ${desc}`)],
@@ -109,7 +120,7 @@ export function publicPages(brand) {
 }
 
 const siteNav = (brand) => [
-  ['Home', '/'], ['Get help', '/help'], ['Ayuda en español', '/es/ayuda'], ['Volunteer', '/volunteer'],
+  ['Home', '/'], ['Get help', '/help'], ['Ayuda en español', '/es/ayuda'], ['Deadlines', '/deadlines'], ['Volunteer', '/volunteer'],
   ['Events', '/events'], ['Chapters', '/chapters'], ['Guidelines', '/guidelines'], ['Privacy', '/privacy'],
 ].map(([label, url]) => `<a href="${url}"${url === '/es/ayuda' ? ' hreflang="es" lang="es"' : ''}>${esc(label)}</a>`).join(' · ');
 
