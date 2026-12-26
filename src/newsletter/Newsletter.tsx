@@ -1,14 +1,12 @@
 import React, { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
-import { getApp } from 'firebase/app';
 import type { User } from 'firebase/auth';
-import { getFunctions, httpsCallable } from 'firebase/functions';
+import { call, readSubscription, type Subscription } from './api';
 import './newsletter.css';
 
 type Campaign = {id: string; subject: string; text: string; audiences: string[]; status: string; version: number};
 type Overview = {campaigns: Campaign[]; audiences: string[]; sendingEnabled: boolean};
 type Preview = {counts: {audience: string; count: number}[]; count: number; version: number};
 type Results = {expanded: boolean; totals: {status: string; count: number}[]};
-type Subscription = {subscribed: boolean; email: string; eligible: boolean};
 type Props = {user: User; region: string};
 const emptyDraft = {id: '', subject: '', text: '', audiences: [] as string[], status: 'draft', version: 0};
 const labels: Record<string, string> = {
@@ -21,10 +19,6 @@ const resultLabels: Record<string, string> = {
   rejected: 'Rejected', needs_review: 'Needs review', skipped: 'Skipped',
 };
 
-async function call<T>(region: string, name: string, request: Record<string, unknown>) {
-  const result = await httpsCallable<Record<string, unknown>, T>(getFunctions(getApp(), region), name)(request);
-  return result.data;
-}
 function errorMessage(error: unknown) {
   const value = error as { code?: string; message?: string } | null;
   if (value?.code && value.message && /functions\/(permission-denied|failed-precondition|invalid-argument|unauthenticated)$/.test(value.code)) {
@@ -45,7 +39,7 @@ function SubscriptionPanel({user, region}: Props) {
   useEffect(() => {
     let current = true;
     if (!user.emailVerified) return;
-    void call<Subscription>(region, 'newsletterSubscription', {action: 'status'}).then(
+    void readSubscription(region).then(
       data => { if (current) setSubscription(data); },
       reason => { if (current) setError(errorMessage(reason)); },
     );

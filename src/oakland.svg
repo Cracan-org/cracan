@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 152" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#f4b783"/><stop offset="1" stop-color="#ffdfad"/>
+    </linearGradient>
+    <path id="bird" d="M0 0q6-1 10 5 3-7 10-9" stroke="#422d43" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="windows" d="M0 0h4v5H0zm8 0h4v5H8zm8 0h4v5h-4z" fill="#ffc791"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v152H0z"/>
+  <circle cx="391" cy="76" r="57" fill="#fff1c9"/>
+  <g stroke="#fff1c9" stroke-width="3" stroke-linecap="round">
+    <path d="M16 43h84m-61-9h35m184 31h96m-50-8h67m149-23h100m-63-8h41"/>
+  </g>
+  <use href="#bird" x="218" y="32"/><use href="#bird" x="247" y="43"/><use href="#bird" x="268" y="27"/>
+  <path fill="#d98970" d="M0 95Q68 63 108 86T212 88Q249 65 302 87T406 82Q446 52 510 75T640 66v72H0Z"/>
+  <path fill="#a75f63" d="M0 105q75-27 171-4t157-3q77-23 139-6t173-14v51H0Z"/>
+  <path fill="#986476" d="M0 112h640v40H0z"/>
+  <path fill="#69445c" d="M371 117v-12h24V84h24v15h13V73h28v34h31V88h39V72h24v35h9V56h25v32h14V77h38v42Z"/>
+  <!-- Bay Bridge tower, cables and deck -->
+  <g stroke="#51334e" stroke-linejoin="round">
+    <path d="M150 28 7 100m143-58L29 100m121-43-89 43m89-28-53 28m57-72 187 72M154 43l154 57M154 58l118 42M154 73l79 27" stroke-width="1.5"/>
+    <path d="M144 124 151 23h3l7 101M0 101h396" stroke-width="6"/>
+    <path d="M39 102v21m55-21v21m119-21v21m55-21v21m55-21v21" stroke-width="5"/>
+  </g>
+  <path d="M0 124h344m-314 9h139m28 0h65m-154 10h175m26-9h104m-16 9h99" stroke="#f3aa81" stroke-width="3"/>
+  <!-- Oakland City Hall -->
+  <path fill="#422d43" d="M290 127v-6h65v-9h28V99h24v18h35V98h9V73h7V49h4V32h5l5-10 5 10h5v17h4v24h8v25h7v18h13V82h26v38h25V97h45V74h30v53Z"/>
+  <circle cx="472" cy="41" r="5" fill="#ffce8c"/>
+  <g stroke="#f2bd78" stroke-width="3">
+    <path d="M463 55v16m6-16v16m6-16v16m6-16v16m-23 10v15m7-15v15m7-15v15m7-15v15m7-15v15"/>
+  </g>
+  <use href="#windows" x="517" y="89"/><use href="#windows" x="517" y="100"/>
+  <path fill="#422d43" d="M0 135q95-17 186 17H0zm238 17q38-19 123-13t140-19q60-24 139-10v42Z"/>
+  <path d="M586 133q5-43-23-53m22 29q-1-25 35-39" stroke="#422d43" stroke-width="9"/>
+  <path fill="#422d43" d="M640 86c-10 4-17 3-21-4-9 8-21 9-28 3-7 7-23 7-29-1-16 4-29-7-23-17 2-5 9-8 14-8 0-12 15-18 27-15 9-17 39-16 44 1 7-3 13-2 16 1Z"/>
+</svg>

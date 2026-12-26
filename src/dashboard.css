@@ -1,26 +1,49 @@
 /* Signed-in dashboard (src/dashboard.jsx). Loaded only with the dashboard. */
 .dashboard{padding-top:48px}
-.dashboard-overview:focus,.dashboard-section:focus{outline:none}
-.dashboard-overview,.dashboard-section{scroll-margin-top:24px}
+.dashboard section[tabindex]{scroll-margin-top:24px}
+.dashboard section[tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
 .dashboard-welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.dashboard-welcome h1{font-size:clamp(34px,4vw,46px)}
+.dashboard-welcome h1{overflow-wrap:anywhere;font-size:clamp(34px,4vw,46px)}
 .dashboard-welcome .eyebrow{margin:0 0 10px}
-.dashboard-welcome p:not(.eyebrow){color:var(--muted);margin:10px 0 0}
 .dashboard-saved{display:inline-flex;align-items:center;gap:14px;padding:16px 20px;background:var(--white);border:1px solid var(--line);border-radius:10px;transition:transform .2s}
 .dashboard-saved:hover{transform:translateY(-2px);text-decoration:none}
 .dashboard-saved span{display:flex;flex-direction:column;gap:2px}
 .dashboard-saved small{font-size:12px;color:var(--muted)}
 .dashboard-heading{font-size:22px;letter-spacing:-.5px;margin:40px 0 16px}
-.dashboard-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.dashboard-shortcut{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px;background:var(--white);border:1px solid var(--line);border-radius:10px;transition:transform .2s,border-color .2s}
-.dashboard-shortcut:hover{transform:translateY(-3px);border-color:var(--ink);text-decoration:none}
-.dashboard-shortcut-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--accent);margin-bottom:8px}
-.dashboard-shortcut-arrow{position:absolute;top:18px;right:18px;color:var(--muted)}
-.dashboard-shortcut strong{font-size:16px}
-.dashboard-shortcut small{font-size:13px;color:var(--muted);line-height:1.5}
-.dashboard-section{margin-top:12px}
+
+.dashboard-tools{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,64px);margin:32px 0 40px}
+.dashboard-tools h2{font-size:24px;letter-spacing:-.6px}
+#dashboard-involvement{display:flex;flex-direction:column}
+.dashboard-shortcuts{display:grid;grid-template-rows:repeat(4,1fr);flex:1;margin-top:8px}
+.dashboard-shortcut{display:flex;align-items:center;gap:16px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.dashboard-shortcut:hover{text-decoration:none}
+.dashboard-shortcut-icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--soft)}
+.dashboard-shortcut:hover .dashboard-shortcut-icon,.dashboard-shortcut:focus-visible .dashboard-shortcut-icon{background:var(--accent)}
+.activity-copy{flex:1;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.activity-copy strong{font-size:17px}
+.activity-copy small{width:100%;font-size:14px;color:var(--muted);line-height:1.45}
+.activity-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:12px;font-weight:600;border-radius:6px;background:#e2eee3;color:#245741}
+
+#dashboard-share{min-width:0;align-self:start;background:var(--white);border-radius:14px;border:1px solid var(--line)}
+.share-skyline{display:block;width:100%;aspect-ratio:640/152;border-radius:13px 13px 0 0}
+.share-body{padding:22px clamp(18px,2.4vw,32px) 16px}
+.share-body p{margin:6px 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
+.share-body .resource-filter{margin-bottom:8px}
+.share-item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:10px 0}
+.share-item+.share-item{border-top:1px solid var(--line)}
+.share-item a{font-size:15px;font-weight:600;line-height:1.45}
+.share-item a svg{vertical-align:middle}
+.share-item button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;min-width:110px;padding:8px 12px;background:var(--soft);color:var(--ink);border:none;border-radius:7px;font-size:14px;font-weight:600}
+.share-item button:hover{background:var(--accent)}
+.share-manual{grid-column:1/-1;margin:0}
+.share-manual input{font-size:16px}
+
+.dashboard-section{margin-top:40px}
 .dashboard-section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.dashboard-section-heading .dashboard-heading{margin-bottom:16px}
+.dashboard-section-heading .dashboard-heading{margin:0}
+#dashboard-resources .dashboard-section-heading{margin-bottom:16px}
+.dashboard .resource a{font-size:16px}
+.dashboard .resource p{font-size:14px;line-height:1.5;margin-top:6px}
 .resource-filter{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:30px;background:var(--white)}
 .resource-filter button{border:0;background:none;color:var(--ink);padding:8px 15px;border-radius:30px;font-size:13px;font-weight:600}
 .resource-filter button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -33,5 +56,23 @@
 .dashboard-account-actions .clear-data{margin-top:0}
 .dashboard-account-actions .button{gap:8px}
 #dashboard-admin .admin-panel{margin-top:0;padding-top:0;border-top:0}
-@media(max-width:1000px){.dashboard-shortcuts{grid-template-columns:1fr 1fr}.dashboard-profile-grid{grid-template-columns:1fr}}
-@media(max-width:520px){.dashboard{padding-top:32px}.dashboard-shortcuts{grid-template-columns:1fr}.dashboard-saved{width:100%}}
+@media(max-width:1000px){.dashboard-profile-grid{grid-template-columns:1fr}}
+@media(max-width:820px){
+  .dashboard-tools{grid-template-columns:1fr;gap:32px}
+  .dashboard-shortcuts{grid-template-rows:auto}
+  .share-skyline{max-height:150px;object-fit:cover}
+}
+@media(max-width:520px){
+  .dashboard{padding-top:28px}
+  .dashboard-tools{margin-top:22px}
+  .dashboard-welcome{gap:12px}
+  .dashboard-saved{width:100%;padding:12px 14px}
+  .dashboard-saved span{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+  .dashboard-shortcut{gap:12px}
+  .dashboard-shortcut-icon{width:40px;height:40px}
+  .dashboard-shortcut>svg{flex:none}
+  .activity-copy{gap:4px 6px}
+  .activity-copy strong{font-size:16px}
+  .share-item button{min-width:98px;padding:8px;font-size:13px}
+  .share-manual input{min-width:0}
+}

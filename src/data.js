@@ -2,7 +2,7 @@
 import {getFirestore, connectFirestoreEmulator} from 'firebase/firestore';
 import {app} from './firebase';
 
-export {doc, getDoc, setDoc, deleteDoc, serverTimestamp, collection, getDocs} from 'firebase/firestore';
+export {doc, getDoc, getDocFromServer, setDoc, deleteDoc, serverTimestamp, collection, getDocs} from 'firebase/firestore';
 
 export const db = getFirestore(app);
 if (import.meta.env.MODE === 'test') {

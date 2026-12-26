@@ -1,17 +1,13 @@
 import React, {useState} from 'react';
-import {ArrowRight, ArrowUpRight, Bookmark, Calendar, Check, Flag, HandHeart, LogOut, Mail, ShieldCheck} from 'lucide-react';
+import {ArrowRight, ArrowUpRight, Bookmark, Check, LogOut, ShieldCheck} from 'lucide-react';
 import {Link} from './pages';
+import {Involvement, ShareGuides} from './member-tools';
 import './dashboard.css';
 
-const quickLinks = [
-  ['/volunteer', 'Volunteer', 'Manage your volunteer sign-up', HandHeart],
-  ['/chapters', 'Chapters', 'Find or start a local chapter', Flag],
-  ['/events', 'Events', 'See what’s planned in the community', Calendar],
-  ['/newsletter', 'Newsletter', 'Manage your email subscription', Mail],
-];
-
-export default function Dashboard({brand, user, profile, loaded, busy, saved, go, logout, setProfile, save, toggle, clear, children}) {
+export default function Dashboard({brand, user, profile, draft, loaded, busy, saved, go, logout, edit, save, toggle, clear, children}) {
   const [savedOnly, setSavedOnly] = useState(false);
+  const fields = draft || profile;
+  const name = profile?.displayName.trim() || user.displayName?.trim();
   const bookmarks = profile?.bookmarks ?? [];
   const savedCount = brand.resources.filter(([id]) => bookmarks.includes(id)).length;
   const resources = savedOnly ? brand.resources.filter(([id]) => bookmarks.includes(id)) : brand.resources;
@@ -21,8 +17,7 @@ export default function Dashboard({brand, user, profile, loaded, busy, saved, go
       <div className="dashboard-welcome">
         <div>
           <p className="eyebrow">My dashboard</p>
-          <h1 id="dashboard-title">Hello, {user.displayName?.split(' ')[0] || 'there'}.</h1>
-          <p>Find your saved resources and ways to get involved with {brand.name}.</p>
+          <h1 id="dashboard-title">Hello, {name?.split(/\s+/)[0] || 'there'}.</h1>
         </div>
         <a className="dashboard-saved" href="#dashboard-resources" onClick={() => setSavedOnly(true)}>
           <Bookmark size={20} aria-hidden="true"/>
@@ -30,17 +25,12 @@ export default function Dashboard({brand, user, profile, loaded, busy, saved, go
           <ArrowRight size={17} aria-hidden="true"/>
         </a>
       </div>
-      <h2 className="dashboard-heading">Quick access</h2>
-      <div className="dashboard-shortcuts">
-        {quickLinks.map(([to, title, description, Icon]) =>
-          <Link key={to} to={to} go={go} className="dashboard-shortcut">
-            <span className="dashboard-shortcut-icon"><Icon size={21} aria-hidden="true"/></span>
-            <ArrowUpRight className="dashboard-shortcut-arrow" size={17} aria-hidden="true"/>
-            <strong>{title}</strong>
-            <small>{description}</small>
-          </Link>)}
-      </div>
     </section>
+
+    <div className="dashboard-tools">
+      <Involvement key={user.uid} user={user} go={go}/>
+      <ShareGuides brand={brand} go={go}/>
+    </div>
 
     <section className="dashboard-section" id="dashboard-resources" aria-labelledby="resources-title" tabIndex={-1}>
       <div className="dashboard-section-heading">
@@ -75,15 +65,15 @@ export default function Dashboard({brand, user, profile, loaded, busy, saved, go
         {loaded ? <form className="profile-card" onSubmit={event => {event.preventDefault(); save();}}>
           <h3>Your profile</h3>
           <label htmlFor="name">Display name</label>
-          <input id="name" autoComplete="name" maxLength={100} value={profile.displayName}
-            onChange={event => setProfile({...profile, displayName: event.target.value})}/>
+          <input id="name" autoComplete="name" maxLength={100} disabled={busy} value={fields.displayName}
+            onChange={event => edit({displayName: event.target.value, focus: fields.focus})}/>
           <label htmlFor="focus">What would you like to explore?</label>
-          <textarea id="focus" maxLength={240} rows={3} value={profile.focus}
-            onChange={event => setProfile({...profile, focus: event.target.value})}/>
+          <textarea id="focus" maxLength={240} rows={3} disabled={busy} value={fields.focus}
+            onChange={event => edit({displayName: fields.displayName, focus: event.target.value})}/>
           <p className="hint">Keep this general. Don’t enter case details, children’s information, passwords, or other sensitive data.</p>
           <div className="form-actions">
             <button className="button" disabled={busy} type="submit">{busy ? 'Saving…' : 'Save profile'} <Check size={16}/></button>
-            <span role="status">{saved}</span>
+            <span role="status">{draft ? 'Unsaved changes' : saved}</span>
           </div>
         </form> : <div className="profile-card"><p role="status">Loading your profile…</p></div>}
         <aside className="account-card" aria-label="Your account">

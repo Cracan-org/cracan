@@ -1,5 +1,5 @@
 import React, {useRef, useState} from 'react';
-import {ArrowUpRight, Bookmark, LayoutDashboard, Menu, ShieldCheck, UserRound, X} from 'lucide-react';
+import {ArrowUpRight, Bookmark, HandHeart, LayoutDashboard, Menu, Share2, ShieldCheck, UserRound, X} from 'lucide-react';
 import {Link} from './pages';
 
 const siteLinks = [
@@ -14,6 +14,8 @@ const siteLinks = [
 
 const dashboardLinks = [
   ['dashboard-overview', 'Overview', LayoutDashboard],
+  ['dashboard-involvement', 'Your involvement', HandHeart],
+  ['dashboard-share', 'Share with a neighbor', Share2],
   ['dashboard-resources', 'Your resources', Bookmark],
   ['dashboard-profile', 'Profile & account', UserRound],
   ['dashboard-admin', 'Admin tools', ShieldCheck],
