@@ -36,16 +36,46 @@ function App(){
   const [user,setUser]=useState(null), [ready,setReady]=useState(false), [busy,setBusy]=useState(false), [error,setError]=useState('');
   const [isAdmin,setIsAdmin]=useState(false);
   const [path,setPath]=useState(currentPath), [profile,setProfile]=useState(null), [loaded,setLoaded]=useState(false), [saved,setSaved]=useState('');
+  const [draft, setDraft] = useState(null);
   const fb=useRef(null);
-  useEffect(()=>{let unsub=()=>{},live=true;loadFirebase().then(m=>{if(!live)return;fb.current=m;unsub=m.onAuthStateChanged(m.auth,u=>{setUser(u);setIsAdmin(false);if(u)u.getIdTokenResult(true).then(t=>setIsAdmin(t.claims.admin===true)).catch(()=>{});setReady(true);setProfile(null);setLoaded(false);setError('');setSaved('');})}).catch(()=>{if(live){setReady(true);setError('Sign-in could not load. Check your connection and refresh to try again.')}});return()=>{live=false;unsub()}},[]);
+  useEffect(()=>{let unsub=()=>{},live=true;loadFirebase().then(m=>{if(!live)return;fb.current=m;unsub=m.onAuthStateChanged(m.auth,u=>{setUser(u);setIsAdmin(false);if(u)u.getIdTokenResult(true).then(t=>setIsAdmin(t.claims.admin===true)).catch(()=>{});setReady(true);setDraft(null);setProfile(null);setLoaded(false);setError('');setSaved('');})}).catch(()=>{if(live){setReady(true);setError('Sign-in could not load. Check your connection and refresh to try again.')}});return()=>{live=false;unsub()}},[]);
   useEffect(()=>{const pop=()=>setPath(currentPath());window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop)},[]);
   useEffect(()=>{let current=true;if(user){loadData().then(({db,doc,getDoc})=>getDoc(doc(db,'profiles',user.uid))).then(s=>{if(current){setProfile(s.exists()?s.data():{displayName:user.displayName||'',focus:'',bookmarks:[]});setLoaded(true)}}).catch(()=>{if(current)setError('Your profile could not load. Please refresh and try again.')})}return()=>{current=false}},[user]);
   function navigate(p){history.pushState({},'',p);setPath(p);setError('');window.scrollTo(0,0);}
   async function login(next='/dashboard'){setError('');setBusy(true);const m=fb.current;if(!m){setBusy(false);return}try{await m.signInWithPopup(m.auth,m.provider);navigate(typeof next==='string'?next:'/dashboard')}catch(e){setError(e.code==='auth/popup-closed-by-user'?'Sign-in was closed. You can try again.':e.code==='auth/popup-blocked'?'Please allow the Google sign-in popup, then try again.':'Google sign-in could not finish. Please try again.')}finally{setBusy(false)}}
   async function logout(){setBusy(true);try{const m=fb.current;await m.signOut(m.auth);navigate('/')}catch{setError('Could not sign out. Please try again.')}finally{setBusy(false)}}
-  async function save(next=profile){if(!user||!loaded||busy)return;setBusy(true);setError('');setSaved('');try{const {db,doc,setDoc,serverTimestamp}=await loadData();await setDoc(doc(db,'profiles',user.uid),{displayName:next.displayName.trim(),focus:next.focus.trim(),bookmarks:next.bookmarks,updatedAt:serverTimestamp()});setProfile(next);setSaved('Saved to your account.')}catch{setError('Your changes could not be saved. Please try again.')}finally{setBusy(false)}}
-  function toggle(id){const bookmarks=profile.bookmarks.includes(id)?profile.bookmarks.filter(x=>x!==id):[...profile.bookmarks,id];save({...profile,bookmarks});}
-  async function clear(){if(!window.confirm('Clear your saved resources and dashboard profile? Your sign-in account will remain.'))return;setBusy(true);try{const {db,doc,deleteDoc}=await loadData();await deleteDoc(doc(db,'profiles',user.uid));setProfile({displayName:user.displayName||'',focus:'',bookmarks:[]});setSaved('Dashboard data cleared.')}catch{setError('Could not clear your dashboard data. Please try again.')}finally{setBusy(false)}}
+  // A bookmark click must never submit unfinished profile text.
+  async function save(bookmarks) {
+    if (!user || !loaded || busy) return;
+    const editingProfile = bookmarks === undefined;
+    const fields = editingProfile && draft ? draft : profile;
+    const next = {
+      displayName: fields.displayName.trim(), focus: fields.focus.trim(),
+      bookmarks: bookmarks ?? profile.bookmarks,
+    };
+    setBusy(true);
+    setError('');
+    setSaved('');
+    try {
+      const {db, doc, setDoc, serverTimestamp} = await loadData();
+      await setDoc(doc(db, 'profiles', user.uid), {...next, updatedAt: serverTimestamp()});
+      if (fb.current.auth.currentUser?.uid !== user.uid) return;
+      setProfile(next);
+      if (editingProfile) {
+        setDraft(null);
+        setSaved('Saved to your account.');
+      }
+    } catch {
+      setError('Your changes could not be saved. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  function toggle(id) {
+    const {bookmarks} = profile;
+    save(bookmarks.includes(id) ? bookmarks.filter(x => x !== id) : [...bookmarks, id]);
+  }
+  async function clear(){if(!window.confirm('Clear your saved resources and dashboard profile? Your sign-in account will remain.'))return;setBusy(true);try{const {db,doc,deleteDoc}=await loadData();await deleteDoc(doc(db,'profiles',user.uid));if(fb.current.auth.currentUser?.uid !== user.uid)return;setDraft(null);setProfile({displayName:user.displayName||'',focus:'',bookmarks:[]});setSaved('Dashboard data cleared.')}catch{setError('Could not clear your dashboard data. Please try again.')}finally{setBusy(false)}}
   const dashboard=path==='/dashboard';
   useEffect(()=>{document.documentElement.lang=path.startsWith('/es/')?'es':'en';document.title=(titles[path]?titles[path]+' · ':'')+brand.name+' — '+brand.eyebrow},[path]);
   return <>
@@ -56,7 +86,7 @@ function App(){
     <main id="main">
     {dashboard ? !ready ? <section className="wrap account-gate"><p>Loading your account…</p></section> : !user ? <section className="wrap account-gate"><ShieldCheck size={38}/><p className="eyebrow">Your personal space</p><h1>Welcome back.</h1><p>Sign in to manage your profile and saved resources.</p><button className="button" disabled={busy} onClick={()=>login()}>Continue with Google <ArrowRight size={18}/></button><button className="text-button" onClick={()=>navigate('/')}>Back to the website</button></section> : <Suspense fallback={<Loading/>}>
       <Dashboard brand={brand} user={user} profile={profile} loaded={loaded} busy={busy} saved={saved}
-        go={navigate} logout={logout} setProfile={setProfile} save={save} toggle={toggle} clear={clear}>
+        go={navigate} logout={logout} draft={draft} edit={setDraft} save={save} toggle={toggle} clear={clear}>
         {isAdmin && <Suspense fallback={<Loading/>}>
           <NewsletterAdminTabs user={user} region="us-west2" mainLabel="Site admin">
             <VolunteerAdmin/>

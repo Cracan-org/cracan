@@ -120,4 +120,10 @@ fieldset{border:0;padding:0;margin:22px 0 0}legend{font-size:13px;font-weight:60
 .site-drawer nav.drawer-nav:first-of-type:not(.drawer-site-links){padding-bottom:4px}
 @media(max-width:1000px){.site-header nav.site-nav{display:none}.site-menu-toggle{display:inline-grid}}
 @media(max-width:420px){.site-header .header-account{padding:9px 12px;gap:6px;font-size:13px}.site-header .wordmark{font-size:17px}}
+@media(max-width:375px){
+  .site-header .nav{gap:8px}
+  .site-header .header-account{margin-left:0;padding-inline:9px}
+  .site-header .header-account svg{display:none}
+  .site-header .wordmark{gap:6px}
+}
 @media(prefers-reduced-motion:reduce){.site-drawer[open]{animation:none}}
